@@ -337,8 +337,8 @@ body.dimmed .app-container {
   font-weight: 500;
 }
 
-/* Jobb oldal: Hírek panel */
-.right-panel {
+/* Jobb oldal: Tőzsde + Összevont Hírek oszlop */
+.right-column {
   -webkit-flex: 1;
   flex: 1;
   display: -webkit-flex;
@@ -347,6 +347,133 @@ body.dimmed .app-container {
   flex-direction: column;
   height: 100%;
   min-width: 0;
+}
+
+/* Tőzsde widget (SPY & TQQQ) */
+.stocks-card {
+  padding: 16px 22px;
+  margin-bottom: 18px;
+  -webkit-flex-shrink: 0;
+  flex-shrink: 0;
+}
+
+.stocks-grid {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+}
+
+.stock-tile {
+  -webkit-flex: 1;
+  flex: 1;
+  min-width: 0;
+}
+
+.stock-divider {
+  width: 1px;
+  height: 54px;
+  background-color: rgba(255, 255, 255, 0.12);
+  margin: 0 22px;
+}
+
+.stock-top {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+  -webkit-align-items: center;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.stock-id {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: baseline;
+  align-items: baseline;
+}
+
+.stock-symbol {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  color: #ffffff;
+  margin-right: 8px;
+}
+
+.stock-name {
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.stock-pill {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+}
+
+.stock-pill.up {
+  background-color: rgba(45, 212, 191, 0.2);
+  color: #5eead4;
+  border: 1px solid rgba(45, 212, 191, 0.35);
+}
+
+.stock-pill.down {
+  background-color: rgba(251, 113, 133, 0.2);
+  color: #fda4af;
+  border: 1px solid rgba(251, 113, 133, 0.35);
+}
+
+.stock-pill.neutral {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.stock-bottom {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: baseline;
+  align-items: baseline;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+}
+
+.stock-price {
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  line-height: 1.05;
+  color: #ffffff;
+}
+
+.stock-abs {
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.58);
+}
+
+.stock-abs.up {
+  color: #5eead4;
+}
+
+.stock-abs.down {
+  color: #fda4af;
+}
+
+/* Összevont Hírek kártya */
+.news-card {
+  -webkit-flex: 1;
+  flex: 1;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  min-height: 0;
   overflow: hidden;
 }
 
@@ -357,17 +484,15 @@ body.dimmed .app-container {
   justify-content: space-between;
   -webkit-align-items: center;
   align-items: center;
-  padding: 18px 22px 14px 22px;
+  padding: 16px 22px 13px 22px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .news-header-left {
   display: -webkit-flex;
   display: flex;
-  -webkit-align-items: center;
-  align-items: center;
-  -webkit-flex-wrap: wrap;
-  flex-wrap: wrap;
+  -webkit-align-items: baseline;
+  align-items: baseline;
 }
 
 .panel-title {
@@ -375,34 +500,13 @@ body.dimmed .app-container {
   font-weight: 800;
   letter-spacing: 1px;
   color: #ffffff;
-  margin-right: 16px;
+  margin-right: 12px;
 }
 
-.news-tabs {
-  display: -webkit-flex;
-  display: flex;
-  -webkit-align-items: center;
-  align-items: center;
-  background-color: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 999px;
-  padding: 3px;
-}
-
-.tab-btn {
-  background: transparent;
-  color: rgba(255, 255, 255, 0.65);
-  border: none;
-  border-radius: 999px;
-  padding: 6px 13px;
+.news-sources-subtitle {
   font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.tab-btn.active {
-  background-color: rgba(255, 255, 255, 0.88);
-  color: #0b1120;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.48);
 }
 
 .news-actions {
@@ -727,7 +831,10 @@ body.dimmed .app-container {
   .clock-time {
     font-size: 76px;
   }
-  .right-panel {
-    min-height: 480px;
+  .news-card {
+    min-height: 460px;
+  }
+  .stock-price {
+    font-size: 26px;
   }
 }
