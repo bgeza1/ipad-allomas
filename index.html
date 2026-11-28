@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
   <!-- Teljes képernyős helyi hangulatháttér -->
@@ -75,45 +75,78 @@
       </section>
     </aside>
 
-    <!-- Jobb oldal: Teljes magasságú üveg Hírek panel -->
-    <main class="glass-card right-panel">
-      <div class="news-header">
-        <div class="news-header-left">
-          <h1 class="panel-title">HÍREK</h1>
-          <div class="news-tabs" id="news-tabs">
-            <button type="button" class="tab-btn active" data-source="all">Összes</button>
-            <button type="button" class="tab-btn" data-source="telex">Telex</button>
-            <button type="button" class="tab-btn" data-source="24hu">24.hu</button>
-            <button type="button" class="tab-btn" data-source="hvg">HVG</button>
+    <!-- Jobb oldal: Tőzsde widget + Összevont Hírek panel -->
+    <main class="right-column">
+      <!-- Tőzsdei tickerek (SPY & TQQQ) -->
+      <section class="glass-card stocks-card">
+        <div class="stocks-grid">
+          <div class="stock-tile" id="stock-spy">
+            <div class="stock-top">
+              <div class="stock-id">
+                <span class="stock-symbol">SPY</span>
+                <span class="stock-name">S&amp;P 500 ETF</span>
+              </div>
+              <span id="spy-change-pill" class="stock-pill neutral">--%</span>
+            </div>
+            <div class="stock-bottom">
+              <span id="spy-price" class="stock-price">$--.--</span>
+              <span id="spy-change-abs" class="stock-abs">--</span>
+            </div>
+          </div>
+
+          <div class="stock-divider"></div>
+
+          <div class="stock-tile" id="stock-tqqq">
+            <div class="stock-top">
+              <div class="stock-id">
+                <span class="stock-symbol">TQQQ</span>
+                <span class="stock-name">3x Nasdaq-100</span>
+              </div>
+              <span id="tqqq-change-pill" class="stock-pill neutral">--%</span>
+            </div>
+            <div class="stock-bottom">
+              <span id="tqqq-price" class="stock-price">$--.--</span>
+              <span id="tqqq-change-abs" class="stock-abs">--</span>
+            </div>
           </div>
         </div>
-        <div class="news-actions">
-          <button type="button" id="bg-btn" class="icon-btn" title="Háttérkép váltása (Auto / Alkonyat / Nappal / Eső)">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="5" width="18" height="14" rx="2"/>
-              <circle cx="8.5" cy="10" r="1.5"/>
-              <path d="M21 15l-5-5L5 19"/>
-            </svg>
-          </button>
-          <button type="button" id="dim-btn" class="icon-btn" title="Éjszakai sötétítés">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-            </svg>
-          </button>
-          <button type="button" id="refresh-btn" class="icon-btn" title="Frissítés">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M23 4v6h-6"/>
-              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
-            </svg>
-          </button>
+      </section>
+
+      <!-- Összevont Hírek panel -->
+      <section class="glass-card news-card">
+        <div class="news-header">
+          <div class="news-header-left">
+            <h1 class="panel-title">HÍREK</h1>
+            <span class="news-sources-subtitle">Telex &bull; 24.hu &bull; HVG</span>
+          </div>
+          <div class="news-actions">
+            <button type="button" id="bg-btn" class="icon-btn" title="Háttérkép váltása (Auto / Alkonyat / Nappal / Eső)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="5" width="18" height="14" rx="2"/>
+                <circle cx="8.5" cy="10" r="1.5"/>
+                <path d="M21 15l-5-5L5 19"/>
+              </svg>
+            </button>
+            <button type="button" id="dim-btn" class="icon-btn" title="Éjszakai sötétítés">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+              </svg>
+            </button>
+            <button type="button" id="refresh-btn" class="icon-btn" title="Frissítés">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M23 4v6h-6"/>
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+              </svg>
+            </button>
+          </div>
         </div>
-      </div>
 
-      <div id="news-list" class="news-list">
-        <div class="news-empty">Hírek betöltése...</div>
-      </div>
+        <div id="news-list" class="news-list">
+          <div class="news-empty">Hírek betöltése...</div>
+        </div>
 
-      <div id="news-status" class="news-footer-status">Frissítés...</div>
+        <div id="news-status" class="news-footer-status">Frissítés...</div>
+      </section>
     </main>
   </div>
 
@@ -164,6 +197,6 @@
     </div>
   </div>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>
