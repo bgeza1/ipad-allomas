@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
   <!-- Teljes képernyős helyi hangulatháttér -->
@@ -29,8 +29,8 @@
         <div id="clock-date" class="clock-date">BETÖLTÉS...</div>
       </header>
 
-      <!-- Aktuális időjárás (Glassmorphism) -->
-      <section class="glass-card weather-card">
+      <!-- Aktuális időjárás (Glassmorphism, oldalra húzással városváltás) -->
+      <section id="weather-card" class="glass-card weather-card">
         <div class="weather-top">
           <button id="city-btn" class="city-pill" type="button" title="Város módosítása">
             <span id="city-name">BUDAPEST</span>
@@ -65,10 +65,12 @@
             <span id="weather-wind" class="stat-value">-- km/h</span>
           </div>
         </div>
+
+        <div id="city-dots" class="city-dots"></div>
       </section>
 
       <!-- 4 napos vízszintes előrejelzés -->
-      <section class="glass-card forecast-card">
+      <section id="forecast-card" class="glass-card forecast-card">
         <div id="forecast-list" class="forecast-grid">
           <div class="muted-meta">Előrejelzés betöltése...</div>
         </div>
@@ -142,16 +144,11 @@
         <button type="button" id="city-modal-close" class="icon-btn">&times;</button>
       </div>
       <div class="modal-body">
-        <div class="quick-cities">
-          <button type="button" class="quick-city-btn" data-name="Budapest" data-lat="47.4979" data-lon="19.0402">Budapest</button>
-          <button type="button" class="quick-city-btn" data-name="Debrecen" data-lat="47.5316" data-lon="21.6273">Debrecen</button>
-          <button type="button" class="quick-city-btn" data-name="Szeged" data-lat="46.2530" data-lon="20.1414">Szeged</button>
-          <button type="button" class="quick-city-btn" data-name="Miskolc" data-lat="48.1035" data-lon="20.7784">Miskolc</button>
-          <button type="button" class="quick-city-btn" data-name="Pécs" data-lat="46.0727" data-lon="18.2323">Pécs</button>
-          <button type="button" class="quick-city-btn" data-name="Győr" data-lat="47.6875" data-lon="17.6504">Győr</button>
-        </div>
+        <div class="modal-section-label">Rögzített városok (oldalra húzással is váltható)</div>
+        <div id="saved-cities-list" class="quick-cities"></div>
+        <div class="modal-section-label">Új város keresése és rögzítése</div>
         <form id="city-search-form" class="search-form">
-          <input type="text" id="city-search-input" class="search-input" placeholder="Másik város keresése (pl. Székesfehérvár)..." autocomplete="off">
+          <input type="text" id="city-search-input" class="search-input" placeholder="Város neve (pl. Bécs, Székesfehérvár)..." autocomplete="off">
           <button type="submit" class="primary-btn">Keresés</button>
         </form>
         <div id="city-search-results" class="search-results"></div>
@@ -199,6 +196,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=6"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>
