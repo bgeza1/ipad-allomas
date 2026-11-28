@@ -652,5 +652,5 @@
 
   setInterval(fetchWeather, 20 * 60 * 1000);
   setInterval(fetchStocks, 5 * 60 * 1000);
-  setInterval(fetchAllNews, 15 * 60 * 1000);
+  setInterval(fetchAllNews, 60 * 60 * 1000);
 })();
