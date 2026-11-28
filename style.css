@@ -1,4 +1,4 @@
-/* Alapbeállítások – iOS 10-12 Safari kompatibilis */
+/* Modern Dark Glassmorphism – iOS 10-12 Safari kompatibilis (-webkit-backdrop-filter + Flexbox) */
 * {
   -webkit-box-sizing: border-box;
   box-sizing: border-box;
@@ -9,58 +9,90 @@
 html, body {
   width: 100%;
   height: 100%;
-  background-color: #0b0e14;
-  color: #e6edf3;
-  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  background-color: #070a10;
+  color: #f4f7fb;
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   overflow: hidden;
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Teljes képernyős helyi hangulatháttér */
+.bg-layer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 0;
+  background-color: #070a10;
+  background-image: url("img/bg-twilight.jpg");
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  -webkit-transition: background-image 0.8s ease;
+  transition: background-image 0.8s ease;
+}
+
+.bg-scrim {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  background: -webkit-linear-gradient(135deg, rgba(6, 10, 18, 0.58) 0%, rgba(8, 12, 22, 0.38) 50%, rgba(5, 8, 15, 0.65) 100%);
+  background: linear-gradient(135deg, rgba(6, 10, 18, 0.58) 0%, rgba(8, 12, 22, 0.38) 50%, rgba(5, 8, 15, 0.65) 100%);
+}
+
 /* Éjszakai extra sötétítés */
-body.dimmed {
-  background-color: #000000;
+body.dimmed .bg-layer {
+  opacity: 0.25;
 }
 body.dimmed .app-container {
-  opacity: 0.45;
+  opacity: 0.42;
 }
 
 .app-container {
+  position: relative;
+  z-index: 2;
   display: -webkit-flex;
   display: flex;
   -webkit-flex-direction: row;
   flex-direction: row;
   width: 100%;
   height: 100%;
-  padding: 16px;
+  padding: 24px 26px;
 }
 
-.card {
-  background-color: #151a23;
-  border: 1px solid #242c3a;
-  border-radius: 16px;
+/* Matt üveg kártya (Glassmorphism) */
+.glass-card {
+  background-color: rgba(14, 19, 30, 0.56);
+  -webkit-backdrop-filter: blur(26px);
+  backdrop-filter: blur(26px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 24px;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
-/* Bal oldal: Óra + Időjárás */
+/* Bal oldal */
 .left-panel {
   display: -webkit-flex;
   display: flex;
   -webkit-flex-direction: column;
   flex-direction: column;
-  width: 39%;
-  min-width: 320px;
+  width: 44%;
+  min-width: 340px;
   height: 100%;
-  margin-right: 16px;
+  margin-right: 22px;
 }
 
-/* Óra kártya */
-.clock-card {
-  padding: 18px 22px;
-  margin-bottom: 14px;
-  text-align: left;
+/* Lebegő Hero Óra */
+.clock-hero {
+  padding: 6px 4px 20px 4px;
 }
 
-.clock-top-row {
+.clock-row {
   display: -webkit-flex;
   display: flex;
   -webkit-align-items: baseline;
@@ -68,34 +100,39 @@ body.dimmed .app-container {
 }
 
 .clock-time {
-  font-size: 72px;
-  font-weight: 700;
-  letter-spacing: -2px;
-  line-height: 1;
+  font-size: 92px;
+  font-weight: 800;
+  letter-spacing: -4px;
+  line-height: 0.96;
   color: #ffffff;
+  text-shadow: 0 8px 32px rgba(0, 0, 0, 0.55);
 }
 
 .clock-seconds {
-  font-size: 26px;
+  font-size: 32px;
   font-weight: 500;
-  color: #7d8590;
-  margin-left: 8px;
+  color: rgba(255, 255, 255, 0.55);
+  margin-left: 6px;
+  letter-spacing: -0.5px;
 }
 
 .clock-date {
-  margin-top: 8px;
-  font-size: 18px;
-  font-weight: 500;
-  color: #58a6ff;
+  margin-top: 10px;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 2.2px;
+  text-transform: uppercase;
+  color: #8cc4ff;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
 }
 
 /* Időjárás kártya */
 .weather-card {
-  padding: 16px 22px;
-  margin-bottom: 14px;
+  padding: 20px 24px;
+  margin-bottom: 18px;
 }
 
-.weather-header {
+.weather-top {
   display: -webkit-flex;
   display: flex;
   -webkit-justify-content: space-between;
@@ -105,45 +142,68 @@ body.dimmed .app-container {
   margin-bottom: 10px;
 }
 
-.city-btn {
-  background: transparent;
-  border: none;
-  color: #e6edf3;
-  font-size: 20px;
-  font-weight: 600;
-  cursor: pointer;
-  padding: 4px 0;
-  display: -webkit-flex;
-  display: flex;
+.city-pill {
+  display: -webkit-inline-flex;
+  display: inline-flex;
   -webkit-align-items: center;
   align-items: center;
+  background-color: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  padding: 6px 14px;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  cursor: pointer;
 }
 
-.city-edit-icon {
-  font-size: 14px;
-  color: #7d8590;
-  margin-left: 8px;
+.pin-icon {
+  width: 14px;
+  height: 14px;
+  margin-left: 6px;
+  color: rgba(255, 255, 255, 0.78);
 }
 
-.muted-small {
+.muted-meta {
   font-size: 12px;
-  color: #7d8590;
+  color: rgba(255, 255, 255, 0.48);
 }
 
 .weather-main {
   display: -webkit-flex;
   display: flex;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
   -webkit-align-items: center;
   align-items: center;
-  margin: 8px 0 14px 0;
+  padding: 6px 0 18px 0;
+}
+
+.weather-temp {
+  font-size: 76px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -3px;
+  color: #ffffff;
+}
+
+.weather-right {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  -webkit-align-items: center;
+  align-items: center;
+  text-align: center;
+  min-width: 115px;
 }
 
 .weather-icon {
-  width: 68px;
-  height: 68px;
-  margin-right: 16px;
-  -webkit-flex-shrink: 0;
-  flex-shrink: 0;
+  width: 78px;
+  height: 78px;
+  margin-bottom: 4px;
 }
 
 .weather-icon svg {
@@ -151,106 +211,92 @@ body.dimmed .app-container {
   height: 100%;
 }
 
-.weather-temp {
-  font-size: 46px;
-  font-weight: 700;
-  line-height: 1;
-  color: #ffffff;
-}
-
 .weather-desc {
-  font-size: 16px;
-  color: #9ba3b0;
-  margin-top: 4px;
-}
-
-.weather-details {
-  display: -webkit-flex;
-  display: flex;
-  -webkit-justify-content: space-between;
-  justify-content: space-between;
-  padding-top: 12px;
-  border-top: 1px solid #242c3a;
-}
-
-.detail-item {
-  display: -webkit-flex;
-  display: flex;
-  -webkit-flex-direction: column;
-  flex-direction: column;
-}
-
-.detail-label {
-  font-size: 12px;
-  color: #7d8590;
-  margin-bottom: 2px;
-}
-
-.detail-value {
   font-size: 15px;
-  font-weight: 600;
-  color: #e6edf3;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.82);
 }
 
-/* Előrejelzés kártya */
-.forecast-card {
-  padding: 14px 22px;
-  -webkit-flex: 1;
-  flex: 1;
-  display: -webkit-flex;
-  display: flex;
-  -webkit-flex-direction: column;
-  flex-direction: column;
-  -webkit-justify-content: space-between;
-  justify-content: space-between;
-  min-height: 0;
-}
-
-.section-title {
-  font-size: 13px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.8px;
-  color: #7d8590;
-  margin-bottom: 8px;
-}
-
-.forecast-list {
-  display: -webkit-flex;
-  display: flex;
-  -webkit-flex-direction: column;
-  flex-direction: column;
-  -webkit-justify-content: space-around;
-  justify-content: space-around;
-  -webkit-flex: 1;
-  flex: 1;
-}
-
-.forecast-row {
+.weather-stats {
   display: -webkit-flex;
   display: flex;
   -webkit-align-items: center;
   align-items: center;
   -webkit-justify-content: space-between;
   justify-content: space-between;
-  padding: 6px 0;
-  border-bottom: 1px solid #1e2531;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-.forecast-row:last-child {
-  border-bottom: none;
+.stat-col {
+  -webkit-flex: 1;
+  flex: 1;
+  text-align: center;
+}
+
+.stat-divider {
+  width: 1px;
+  height: 24px;
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+.stat-label {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.56);
+  margin-right: 5px;
+}
+
+.stat-value {
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+/* 4 napos vízszintes előrejelzés */
+.forecast-card {
+  padding: 18px 18px;
+  -webkit-flex: 1;
+  flex: 1;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  min-height: 0;
+}
+
+.forecast-grid {
+  width: 100%;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: row;
+  flex-direction: row;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+}
+
+.forecast-col {
+  -webkit-flex: 1;
+  flex: 1;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  -webkit-align-items: center;
+  align-items: center;
+  padding: 0 6px;
 }
 
 .forecast-day {
-  width: 90px;
-  font-size: 15px;
-  font-weight: 500;
-  color: #e6edf3;
+  font-size: 14px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.78);
+  margin-bottom: 10px;
 }
 
 .forecast-icon {
-  width: 28px;
-  height: 28px;
+  width: 38px;
+  height: 38px;
+  margin-bottom: 10px;
 }
 
 .forecast-icon svg {
@@ -258,23 +304,40 @@ body.dimmed .app-container {
   height: 100%;
 }
 
-.forecast-temps {
-  font-size: 15px;
-  font-weight: 600;
-  text-align: right;
-  width: 90px;
+.forecast-bar-track {
+  width: 76%;
+  height: 5px;
+  border-radius: 99px;
+  background-color: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+  margin-bottom: 10px;
 }
 
-.temp-max {
+.forecast-bar-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: -webkit-linear-gradient(left, #38bdf8, #fb923c);
+  background: linear-gradient(90deg, #38bdf8, #fb923c);
+}
+
+.forecast-temps {
+  font-size: 15px;
+  font-weight: 700;
   color: #ffffff;
 }
 
-.temp-min {
-  color: #7d8590;
-  margin-left: 6px;
+.forecast-temps .temp-sep {
+  color: rgba(255, 255, 255, 0.35);
+  margin: 0 3px;
+  font-weight: 400;
 }
 
-/* Jobb oldal: Hírek */
+.forecast-temps .temp-min {
+  color: rgba(255, 255, 255, 0.55);
+  font-weight: 500;
+}
+
+/* Jobb oldal: Hírek panel */
 .right-panel {
   -webkit-flex: 1;
   flex: 1;
@@ -294,33 +357,52 @@ body.dimmed .app-container {
   justify-content: space-between;
   -webkit-align-items: center;
   align-items: center;
-  padding: 14px 18px;
-  border-bottom: 1px solid #242c3a;
+  padding: 18px 22px 14px 22px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.news-header-left {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-flex-wrap: wrap;
+  flex-wrap: wrap;
+}
+
+.panel-title {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: #ffffff;
+  margin-right: 16px;
 }
 
 .news-tabs {
   display: -webkit-flex;
   display: flex;
-  -webkit-flex-wrap: wrap;
-  flex-wrap: wrap;
+  -webkit-align-items: center;
+  align-items: center;
+  background-color: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+  padding: 3px;
 }
 
 .tab-btn {
-  background-color: #1e2531;
-  color: #9ba3b0;
-  border: 1px solid #2a3342;
-  border-radius: 10px;
-  padding: 8px 14px;
-  font-size: 14px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.65);
+  border: none;
+  border-radius: 999px;
+  padding: 6px 13px;
+  font-size: 13px;
   font-weight: 600;
-  margin-right: 8px;
   cursor: pointer;
 }
 
 .tab-btn.active {
-  background-color: #1f6feb;
-  border-color: #388bfd;
-  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.88);
+  color: #0b1120;
 }
 
 .news-actions {
@@ -331,14 +413,13 @@ body.dimmed .app-container {
 }
 
 .icon-btn {
-  background-color: #1e2531;
-  color: #e6edf3;
-  border: 1px solid #2a3342;
-  border-radius: 10px;
-  width: 38px;
-  height: 38px;
+  background-color: rgba(255, 255, 255, 0.07);
+  color: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
   font-size: 18px;
-  line-height: 1;
   margin-left: 8px;
   cursor: pointer;
   display: -webkit-flex;
@@ -349,12 +430,9 @@ body.dimmed .app-container {
   justify-content: center;
 }
 
-.news-status {
-  padding: 6px 18px;
-  font-size: 12px;
-  color: #7d8590;
-  border-bottom: 1px solid #1c222d;
-  min-height: 26px;
+.icon-btn svg {
+  width: 16px;
+  height: 16px;
 }
 
 .news-list {
@@ -362,12 +440,38 @@ body.dimmed .app-container {
   flex: 1;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  padding: 8px 18px;
+  padding: 16px 22px 12px 22px;
 }
 
+/* Kiemelt első hír (Hero News Card) */
+.news-featured {
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 18px;
+  padding: 16px 18px;
+  margin-bottom: 14px;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.news-featured .news-title {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #ffffff;
+  margin-bottom: 6px;
+}
+
+.news-featured .news-excerpt {
+  font-size: 14px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+/* További hírek */
 .news-item {
-  padding: 14px 4px;
-  border-bottom: 1px solid #212836;
+  padding: 13px 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
   cursor: pointer;
 }
 
@@ -385,55 +489,63 @@ body.dimmed .app-container {
 
 .source-badge {
   display: inline-block;
-  padding: 2px 8px;
-  border-radius: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 800;
+  letter-spacing: 0.6px;
   text-transform: uppercase;
   margin-right: 10px;
-  background-color: #242c3a;
-  color: #e6edf3;
 }
 
 .badge-telex {
-  background-color: #0b4f3a;
-  color: #56d364;
+  background-color: #2dd4bf;
+  color: #042f2e;
 }
 
 .badge-24hu {
-  background-color: #5c1919;
-  color: #ff7b72;
+  background-color: #fb7185;
+  color: #3b0a14;
 }
 
 .badge-hvg {
-  background-color: #5e380a;
-  color: #f0883e;
+  background-color: #fbbf24;
+  color: #3b1d02;
 }
 
 .news-time {
   font-size: 12px;
-  color: #7d8590;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.5);
 }
 
 .news-title {
-  font-size: 17px;
-  font-weight: 600;
-  line-height: 1.35;
-  color: #e6edf3;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.32;
+  color: #f4f7fb;
   margin-bottom: 4px;
 }
 
 .news-excerpt {
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.4;
-  color: #8b949e;
+  color: rgba(255, 255, 255, 0.56);
 }
 
 .news-empty {
-  padding: 40px 20px;
+  padding: 48px 20px;
   text-align: center;
-  color: #7d8590;
-  font-size: 16px;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 15px;
+}
+
+.news-footer-status {
+  padding: 8px 22px 10px 22px;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.4);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  text-align: right;
 }
 
 /* Modális ablakok */
@@ -463,15 +575,18 @@ body.dimmed .app-container {
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: rgba(0, 0, 0, 0.75);
+  background-color: rgba(4, 7, 14, 0.72);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
 }
 
 .modal-content {
   position: relative;
   z-index: 1;
   width: 100%;
-  max-width: 520px;
+  max-width: 540px;
   max-height: 85%;
+  background-color: rgba(16, 22, 34, 0.86);
   display: -webkit-flex;
   display: flex;
   -webkit-flex-direction: column;
@@ -490,12 +605,24 @@ body.dimmed .app-container {
   justify-content: space-between;
   -webkit-align-items: center;
   align-items: center;
-  padding: 16px 20px;
-  border-bottom: 1px solid #242c3a;
+  padding: 18px 22px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.modal-header h3 {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.modal-header-meta {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
 }
 
 .modal-body {
-  padding: 18px 20px;
+  padding: 20px 22px;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
 }
@@ -509,12 +636,13 @@ body.dimmed .app-container {
 }
 
 .quick-city-btn {
-  background-color: #1e2531;
-  color: #e6edf3;
-  border: 1px solid #2a3342;
-  border-radius: 8px;
-  padding: 8px 12px;
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  padding: 8px 14px;
   font-size: 14px;
+  font-weight: 600;
   margin-right: 8px;
   margin-bottom: 8px;
   cursor: pointer;
@@ -529,59 +657,56 @@ body.dimmed .app-container {
 .search-input {
   -webkit-flex: 1;
   flex: 1;
-  background-color: #0b0e14;
-  border: 1px solid #2a3342;
-  border-radius: 8px;
+  background-color: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 12px;
   color: #ffffff;
-  padding: 10px 12px;
+  padding: 11px 14px;
   font-size: 15px;
-  margin-right: 8px;
+  margin-right: 10px;
 }
 
-.search-submit, .primary-btn {
-  background-color: #1f6feb;
-  color: #ffffff;
+.primary-btn {
+  background-color: #38bdf8;
+  color: #06131f;
   border: none;
-  border-radius: 8px;
-  padding: 10px 16px;
-  font-size: 15px;
-  font-weight: 600;
+  border-radius: 12px;
+  padding: 11px 18px;
+  font-size: 14px;
+  font-weight: 700;
   cursor: pointer;
   text-decoration: none;
   display: inline-block;
 }
 
 .search-result-item {
-  padding: 10px 12px;
-  border-bottom: 1px solid #242c3a;
+  padding: 11px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
   cursor: pointer;
   font-size: 15px;
 }
 
 .article-title {
-  font-size: 22px;
+  font-size: 23px;
+  font-weight: 700;
   line-height: 1.3;
-  margin-bottom: 8px;
-  color: #ffffff;
-}
-
-.article-meta {
   margin-bottom: 14px;
+  color: #ffffff;
 }
 
 .article-summary {
   font-size: 16px;
-  line-height: 1.55;
-  color: #c9d1d9;
-  margin-bottom: 20px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.8);
+  margin-bottom: 22px;
 }
 
 .article-footer {
   text-align: right;
 }
 
-/* Álló (portré) elrendezés ha a felhasználó állítva használja az iPadet */
-@media screen and (max-width: 820px) {
+/* Álló (portré) elrendezés */
+@media screen and (max-width: 860px) {
   html, body {
     overflow: auto;
   }
@@ -590,15 +715,19 @@ body.dimmed .app-container {
     flex-direction: column;
     height: auto;
     min-height: 100%;
+    padding: 18px;
   }
   .left-panel {
     width: 100%;
     min-width: 0;
     height: auto;
     margin-right: 0;
-    margin-bottom: 14px;
+    margin-bottom: 18px;
+  }
+  .clock-time {
+    font-size: 76px;
   }
   .right-panel {
-    min-height: 460px;
+    min-height: 480px;
   }
 }
