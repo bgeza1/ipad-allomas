@@ -2,11 +2,13 @@
   'use strict';
 
   // --- Konfiguráció ---
-  var DEFAULT_CITY = {
-    name: 'Budapest',
-    lat: 47.4979,
-    lon: 19.0402
-  };
+  var DEFAULT_SAVED_CITIES = [
+    { name: 'Budapest', lat: 47.4979, lon: 19.0402 },
+    { name: 'Debrecen', lat: 47.5316, lon: 21.6273 },
+    { name: 'Szeged',   lat: 46.2530, lon: 20.1414 },
+    { name: 'Pécs',     lat: 46.0727, lon: 18.2323 },
+    { name: 'Győr',     lat: 47.6875, lon: 17.6504 }
+  ];
 
   var RSS_FEEDS = [
     { id: 'telex', name: 'Telex', badgeClass: 'badge-telex', url: 'https://telex.hu/rss' },
@@ -37,7 +39,9 @@
   ];
 
   // --- Állapot ---
-  var currentCity = loadCity();
+  var savedCities = loadSavedCities();
+  var activeCityIdx = loadActiveCityIdx();
+  var currentCity = savedCities[activeCityIdx] || savedCities[0];
   var bgMode = loadBgMode();
   var lastWeatherCode = null;
   var allArticles = [];
@@ -48,24 +52,145 @@
     return num < 10 ? '0' + num : '' + num;
   }
 
-  function loadCity() {
+  function cloneDefaultCities() {
+    var list = [];
+    for (var i = 0; i < DEFAULT_SAVED_CITIES.length; i++) {
+      list.push({
+        name: DEFAULT_SAVED_CITIES[i].name,
+        lat: DEFAULT_SAVED_CITIES[i].lat,
+        lon: DEFAULT_SAVED_CITIES[i].lon
+      });
+    }
+    return list;
+  }
+
+  function loadSavedCities() {
     try {
-      var saved = localStorage.getItem('ipad_station_city');
+      var saved = localStorage.getItem('ipad_station_saved_cities');
       if (saved) {
         var parsed = JSON.parse(saved);
-        if (parsed && parsed.name && typeof parsed.lat === 'number' && typeof parsed.lon === 'number') {
+        if (parsed && parsed.length > 0) {
           return parsed;
         }
       }
     } catch (e) {}
-    return DEFAULT_CITY;
+    return cloneDefaultCities();
   }
 
-  function saveCity(city) {
-    currentCity = city;
+  function persistSavedCities() {
     try {
-      localStorage.setItem('ipad_station_city', JSON.stringify(city));
+      localStorage.setItem('ipad_station_saved_cities', JSON.stringify(savedCities));
+      localStorage.setItem('ipad_station_city_idx', '' + activeCityIdx);
     } catch (e) {}
+  }
+
+  function loadActiveCityIdx() {
+    try {
+      var raw = localStorage.getItem('ipad_station_city_idx');
+      var idx = parseInt(raw, 10);
+      if (!isNaN(idx) && idx >= 0 && idx < savedCities.length) {
+        return idx;
+      }
+    } catch (e) {}
+    return 0;
+  }
+
+  function selectCityByIndex(idx) {
+    if (savedCities.length === 0) return;
+    if (idx < 0) idx = savedCities.length - 1;
+    if (idx >= savedCities.length) idx = 0;
+    activeCityIdx = idx;
+    currentCity = savedCities[activeCityIdx];
+    persistSavedCities();
+    renderCityDots();
+
+    var card = document.getElementById('weather-card');
+    if (card) {
+      card.className = 'glass-card weather-card swipe-pulse';
+      setTimeout(function () {
+        card.className = 'glass-card weather-card';
+      }, 180);
+    }
+    fetchWeather();
+  }
+
+  function addAndSelectCity(city) {
+    for (var i = 0; i < savedCities.length; i++) {
+      if (savedCities[i].name.toLowerCase() === city.name.toLowerCase()) {
+        selectCityByIndex(i);
+        return;
+      }
+    }
+    savedCities.push(city);
+    selectCityByIndex(savedCities.length - 1);
+  }
+
+  function removeSavedCity(idx) {
+    if (savedCities.length <= 1) return;
+    savedCities.splice(idx, 1);
+    if (activeCityIdx >= savedCities.length) {
+      activeCityIdx = savedCities.length - 1;
+    } else if (idx < activeCityIdx) {
+      activeCityIdx--;
+    }
+    currentCity = savedCities[activeCityIdx];
+    persistSavedCities();
+    renderSavedCitiesModal();
+    renderCityDots();
+    fetchWeather();
+  }
+
+  function renderCityDots() {
+    var dotsEl = document.getElementById('city-dots');
+    if (!dotsEl) return;
+    if (savedCities.length <= 1) {
+      dotsEl.innerHTML = '';
+      return;
+    }
+    var html = '';
+    for (var i = 0; i < savedCities.length; i++) {
+      html += '<span class="city-dot' + (i === activeCityIdx ? ' active' : '') + '" data-idx="' + i + '"></span>';
+    }
+    dotsEl.innerHTML = html;
+
+    var dots = dotsEl.getElementsByClassName('city-dot');
+    for (var j = 0; j < dots.length; j++) {
+      dots[j].onclick = function (e) {
+        if (e && e.stopPropagation) e.stopPropagation();
+        selectCityByIndex(parseInt(this.getAttribute('data-idx'), 10));
+      };
+    }
+  }
+
+  function renderSavedCitiesModal() {
+    var listEl = document.getElementById('saved-cities-list');
+    if (!listEl) return;
+    var html = '';
+    var canDelete = savedCities.length > 1;
+    for (var i = 0; i < savedCities.length; i++) {
+      var isAct = i === activeCityIdx;
+      html += '<div class="saved-city-chip' + (isAct ? ' active' : '') + '">' +
+        '<button type="button" class="saved-city-select" data-idx="' + i + '">' + escapeHtml(savedCities[i].name) + '</button>' +
+        (canDelete ? '<button type="button" class="saved-city-del" data-del="' + i + '" title="Törlés">&times;</button>' : '') +
+      '</div>';
+    }
+    listEl.innerHTML = html;
+
+    var selBtns = listEl.getElementsByClassName('saved-city-select');
+    for (var j = 0; j < selBtns.length; j++) {
+      selBtns[j].onclick = function () {
+        selectCityByIndex(parseInt(this.getAttribute('data-idx'), 10));
+        closeCityModal();
+      };
+    }
+
+    var delBtns = listEl.getElementsByClassName('saved-city-del');
+    for (var k = 0; k < delBtns.length; k++) {
+      delBtns[k].onclick = function (e) {
+        if (e && e.stopPropagation) e.stopPropagation();
+        removeSavedCity(parseInt(this.getAttribute('data-del'), 10));
+      };
+    }
   }
 
   function loadBgMode() {
@@ -639,6 +764,7 @@
 
   // --- Modális ablakok ---
   function openCityModal() {
+    renderSavedCitiesModal();
     document.getElementById('city-modal').className = 'modal';
     document.getElementById('city-search-results').innerHTML = '';
     document.getElementById('city-search-input').value = '';
@@ -684,7 +810,10 @@
       for (var i = 0; i < data.results.length; i++) {
         var r = data.results[i];
         var label = r.name + (r.country ? ' (' + r.country + ')' : '');
-        html += '<div class="search-result-item" data-idx="' + i + '">' + escapeHtml(label) + '</div>';
+        html += '<div class="search-result-item" data-idx="' + i + '">' +
+          '<span>' + escapeHtml(label) + '</span>' +
+          '<span class="pin-add-tag">+ Rögzítés</span>' +
+        '</div>';
       }
       resultsEl.innerHTML = html;
 
@@ -692,9 +821,8 @@
       for (var j = 0; j < nodes.length; j++) {
         nodes[j].onclick = (function (res) {
           return function () {
-            saveCity({ name: res.name, lat: res.latitude, lon: res.longitude });
+            addAndSelectCity({ name: res.name, lat: res.latitude, lon: res.longitude });
             closeCityModal();
-            fetchWeather();
           };
         })(data.results[j]);
       }
@@ -703,8 +831,40 @@
     });
   }
 
+  // --- Oldalra húzás (Swipe) a rögzített városok között ---
+  function bindCitySwipe(el) {
+    if (!el) return;
+    var startX = 0;
+    var startY = 0;
+    var tracking = false;
+
+    el.addEventListener('touchstart', function (e) {
+      if (!e.touches || e.touches.length !== 1) return;
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+      tracking = true;
+    }, false);
+
+    el.addEventListener('touchend', function (e) {
+      if (!tracking || !e.changedTouches || e.changedTouches.length !== 1) return;
+      tracking = false;
+      var dx = e.changedTouches[0].clientX - startX;
+      var dy = e.changedTouches[0].clientY - startY;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2 && savedCities.length > 1) {
+        if (dx < 0) {
+          selectCityByIndex(activeCityIdx + 1);
+        } else {
+          selectCityByIndex(activeCityIdx - 1);
+        }
+      }
+    }, false);
+  }
+
   // --- Eseménykezelők ---
   function initEvents() {
+    bindCitySwipe(document.getElementById('weather-card'));
+    bindCitySwipe(document.getElementById('forecast-card'));
+
     document.getElementById('bg-btn').onclick = function () {
       var idx = BG_MODES.indexOf(bgMode);
       var nextMode = BG_MODES[(idx + 1) % BG_MODES.length];
@@ -735,19 +895,6 @@
     document.getElementById('city-modal-close').onclick = closeCityModal;
     document.getElementById('city-modal-backdrop').onclick = closeCityModal;
 
-    var quickBtns = document.getElementsByClassName('quick-city-btn');
-    for (var k = 0; k < quickBtns.length; k++) {
-      quickBtns[k].onclick = function () {
-        saveCity({
-          name: this.getAttribute('data-name'),
-          lat: parseFloat(this.getAttribute('data-lat')),
-          lon: parseFloat(this.getAttribute('data-lon'))
-        });
-        closeCityModal();
-        fetchWeather();
-      };
-    }
-
     document.getElementById('city-search-form').onsubmit = function (e) {
       if (e && e.preventDefault) e.preventDefault();
       var q = document.getElementById('city-search-input').value;
@@ -765,6 +912,7 @@
   setInterval(updateClock, 1000);
 
   initEvents();
+  renderCityDots();
   fetchWeather();
   fetchPortfolio();
   fetchAllNews();
