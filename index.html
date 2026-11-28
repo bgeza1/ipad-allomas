@@ -7,90 +7,120 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Állomás">
   <title>Időjárás és Hírállomás</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div id="app" class="app-container">
-    <!-- Bal / Felső panel: Óra + Időjárás -->
-    <aside class="left-panel">
-      <!-- Óra és Dátum -->
-      <section class="card clock-card">
-        <div class="clock-top-row">
-          <div id="clock-time" class="clock-time">--:--</div>
-          <div id="clock-seconds" class="clock-seconds">--</div>
-        </div>
-        <div id="clock-date" class="clock-date">Betöltés...</div>
-      </section>
+  <!-- Teljes képernyős helyi hangulatháttér -->
+  <div id="bg-layer" class="bg-layer"></div>
+  <div class="bg-scrim"></div>
 
-      <!-- Aktuális időjárás -->
-      <section class="card weather-card">
-        <div class="weather-header">
-          <button id="city-btn" class="city-btn" type="button" title="Város módosítása">
-            <span id="city-name">Budapest</span>
-            <span class="city-edit-icon">&#9998;</span>
+  <div id="app" class="app-container">
+    <!-- Bal oldal: Lebegő óra + Üveg időjárás + 4 napos előrejelzés -->
+    <aside class="left-panel">
+      <!-- Lebegő Hero Óra -->
+      <header class="clock-hero">
+        <div class="clock-row">
+          <div id="clock-time" class="clock-time">--:--</div>
+          <div id="clock-seconds" class="clock-seconds">:--</div>
+        </div>
+        <div id="clock-date" class="clock-date">BETÖLTÉS...</div>
+      </header>
+
+      <!-- Aktuális időjárás (Glassmorphism) -->
+      <section class="glass-card weather-card">
+        <div class="weather-top">
+          <button id="city-btn" class="city-pill" type="button" title="Város módosítása">
+            <span id="city-name">BUDAPEST</span>
+            <svg class="pin-icon" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z"/>
+            </svg>
           </button>
-          <span id="weather-updated" class="muted-small">Frissítés...</span>
+          <span id="weather-updated" class="muted-meta">Frissítés...</span>
         </div>
 
         <div class="weather-main">
-          <div id="weather-icon" class="weather-icon"></div>
-          <div class="weather-temp-wrap">
-            <div id="weather-temp" class="weather-temp">--°</div>
+          <div id="weather-temp" class="weather-temp">--°</div>
+          <div class="weather-right">
+            <div id="weather-icon" class="weather-icon"></div>
             <div id="weather-desc" class="weather-desc">Betöltés...</div>
           </div>
         </div>
 
-        <div class="weather-details">
-          <div class="detail-item">
-            <span class="detail-label">Hőérzet</span>
-            <span id="weather-feels" class="detail-value">--°</span>
+        <div class="weather-stats">
+          <div class="stat-col">
+            <span class="stat-label">Hőérzet</span>
+            <span id="weather-feels" class="stat-value">--°</span>
           </div>
-          <div class="detail-item">
-            <span class="detail-label">Páratartalom</span>
-            <span id="weather-humidity" class="detail-value">--%</span>
+          <div class="stat-divider"></div>
+          <div class="stat-col">
+            <span class="stat-label">Pára</span>
+            <span id="weather-humidity" class="stat-value">--%</span>
           </div>
-          <div class="detail-item">
-            <span class="detail-label">Szél</span>
-            <span id="weather-wind" class="detail-value">-- km/h</span>
+          <div class="stat-divider"></div>
+          <div class="stat-col">
+            <span class="stat-label">Szél</span>
+            <span id="weather-wind" class="stat-value">-- km/h</span>
           </div>
         </div>
       </section>
 
-      <!-- 4 napos előrejelzés -->
-      <section class="card forecast-card">
-        <div class="section-title">Előrejelzés</div>
-        <div id="forecast-list" class="forecast-list">
-          <div class="muted-small">Előrejelzés betöltése...</div>
+      <!-- 4 napos vízszintes előrejelzés -->
+      <section class="glass-card forecast-card">
+        <div id="forecast-list" class="forecast-grid">
+          <div class="muted-meta">Előrejelzés betöltése...</div>
         </div>
       </section>
     </aside>
 
-    <!-- Jobb / Alsó panel: Hírek -->
-    <main class="right-panel card">
+    <!-- Jobb oldal: Teljes magasságú üveg Hírek panel -->
+    <main class="glass-card right-panel">
       <div class="news-header">
-        <div class="news-tabs" id="news-tabs">
-          <button type="button" class="tab-btn active" data-source="all">Összes</button>
-          <button type="button" class="tab-btn" data-source="telex">Telex</button>
-          <button type="button" class="tab-btn" data-source="24hu">24.hu</button>
-          <button type="button" class="tab-btn" data-source="hvg">HVG</button>
+        <div class="news-header-left">
+          <h1 class="panel-title">HÍREK</h1>
+          <div class="news-tabs" id="news-tabs">
+            <button type="button" class="tab-btn active" data-source="all">Összes</button>
+            <button type="button" class="tab-btn" data-source="telex">Telex</button>
+            <button type="button" class="tab-btn" data-source="24hu">24.hu</button>
+            <button type="button" class="tab-btn" data-source="hvg">HVG</button>
+          </div>
         </div>
         <div class="news-actions">
-          <button type="button" id="dim-btn" class="icon-btn" title="Éjszakai sötétítés">&#9790;</button>
-          <button type="button" id="refresh-btn" class="icon-btn" title="Frissítés">&#8635;</button>
+          <button type="button" id="bg-btn" class="icon-btn" title="Háttérkép váltása (Auto / Alkonyat / Nappal / Eső)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="5" width="18" height="14" rx="2"/>
+              <circle cx="8.5" cy="10" r="1.5"/>
+              <path d="M21 15l-5-5L5 19"/>
+            </svg>
+          </button>
+          <button type="button" id="dim-btn" class="icon-btn" title="Éjszakai sötétítés">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+          </button>
+          <button type="button" id="refresh-btn" class="icon-btn" title="Frissítés">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23 4v6h-6"/>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+            </svg>
+          </button>
         </div>
       </div>
 
-      <div id="news-status" class="news-status"></div>
       <div id="news-list" class="news-list">
         <div class="news-empty">Hírek betöltése...</div>
       </div>
+
+      <div id="news-status" class="news-footer-status">Frissítés...</div>
     </main>
   </div>
 
   <!-- Városválasztó ablak -->
   <div id="city-modal" class="modal hidden">
     <div class="modal-backdrop" id="city-modal-backdrop"></div>
-    <div class="modal-content card">
+    <div class="modal-content glass-card">
       <div class="modal-header">
         <h3>Város kiválasztása</h3>
         <button type="button" id="city-modal-close" class="icon-btn">&times;</button>
@@ -106,7 +136,7 @@
         </div>
         <form id="city-search-form" class="search-form">
           <input type="text" id="city-search-input" class="search-input" placeholder="Másik város keresése (pl. Székesfehérvár)..." autocomplete="off">
-          <button type="submit" class="search-submit">Keresés</button>
+          <button type="submit" class="primary-btn">Keresés</button>
         </form>
         <div id="city-search-results" class="search-results"></div>
       </div>
@@ -116,14 +146,16 @@
   <!-- Hír olvasó ablak -->
   <div id="article-modal" class="modal hidden">
     <div class="modal-backdrop" id="article-modal-backdrop"></div>
-    <div class="modal-content card article-modal-content">
+    <div class="modal-content glass-card article-modal-content">
       <div class="modal-header">
-        <span id="article-source-badge" class="source-badge">Forrás</span>
+        <div class="modal-header-meta">
+          <span id="article-source-badge" class="source-badge">Forrás</span>
+          <span id="article-meta" class="muted-meta"></span>
+        </div>
         <button type="button" id="article-modal-close" class="icon-btn">&times;</button>
       </div>
       <div class="modal-body">
         <h2 id="article-title" class="article-title"></h2>
-        <div id="article-meta" class="muted-small article-meta"></div>
         <p id="article-summary" class="article-summary"></p>
         <div class="article-footer">
           <a id="article-link" href="#" target="_blank" rel="noopener noreferrer" class="primary-btn">Teljes cikk megnyitása</a>
