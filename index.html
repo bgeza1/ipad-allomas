@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Állomás">
+  <title>Időjárás és Hírállomás</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app" class="app-container">
+    <!-- Bal / Felső panel: Óra + Időjárás -->
+    <aside class="left-panel">
+      <!-- Óra és Dátum -->
+      <section class="card clock-card">
+        <div class="clock-top-row">
+          <div id="clock-time" class="clock-time">--:--</div>
+          <div id="clock-seconds" class="clock-seconds">--</div>
+        </div>
+        <div id="clock-date" class="clock-date">Betöltés...</div>
+      </section>
+
+      <!-- Aktuális időjárás -->
+      <section class="card weather-card">
+        <div class="weather-header">
+          <button id="city-btn" class="city-btn" type="button" title="Város módosítása">
+            <span id="city-name">Budapest</span>
+            <span class="city-edit-icon">&#9998;</span>
+          </button>
+          <span id="weather-updated" class="muted-small">Frissítés...</span>
+        </div>
+
+        <div class="weather-main">
+          <div id="weather-icon" class="weather-icon"></div>
+          <div class="weather-temp-wrap">
+            <div id="weather-temp" class="weather-temp">--°</div>
+            <div id="weather-desc" class="weather-desc">Betöltés...</div>
+          </div>
+        </div>
+
+        <div class="weather-details">
+          <div class="detail-item">
+            <span class="detail-label">Hőérzet</span>
+            <span id="weather-feels" class="detail-value">--°</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Páratartalom</span>
+            <span id="weather-humidity" class="detail-value">--%</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Szél</span>
+            <span id="weather-wind" class="detail-value">-- km/h</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4 napos előrejelzés -->
+      <section class="card forecast-card">
+        <div class="section-title">Előrejelzés</div>
+        <div id="forecast-list" class="forecast-list">
+          <div class="muted-small">Előrejelzés betöltése...</div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Jobb / Alsó panel: Hírek -->
+    <main class="right-panel card">
+      <div class="news-header">
+        <div class="news-tabs" id="news-tabs">
+          <button type="button" class="tab-btn active" data-source="all">Összes</button>
+          <button type="button" class="tab-btn" data-source="telex">Telex</button>
+          <button type="button" class="tab-btn" data-source="24hu">24.hu</button>
+          <button type="button" class="tab-btn" data-source="hvg">HVG</button>
+        </div>
+        <div class="news-actions">
+          <button type="button" id="dim-btn" class="icon-btn" title="Éjszakai sötétítés">&#9790;</button>
+          <button type="button" id="refresh-btn" class="icon-btn" title="Frissítés">&#8635;</button>
+        </div>
+      </div>
+
+      <div id="news-status" class="news-status"></div>
+      <div id="news-list" class="news-list">
+        <div class="news-empty">Hírek betöltése...</div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Városválasztó ablak -->
+  <div id="city-modal" class="modal hidden">
+    <div class="modal-backdrop" id="city-modal-backdrop"></div>
+    <div class="modal-content card">
+      <div class="modal-header">
+        <h3>Város kiválasztása</h3>
+        <button type="button" id="city-modal-close" class="icon-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="quick-cities">
+          <button type="button" class="quick-city-btn" data-name="Budapest" data-lat="47.4979" data-lon="19.0402">Budapest</button>
+          <button type="button" class="quick-city-btn" data-name="Debrecen" data-lat="47.5316" data-lon="21.6273">Debrecen</button>
+          <button type="button" class="quick-city-btn" data-name="Szeged" data-lat="46.2530" data-lon="20.1414">Szeged</button>
+          <button type="button" class="quick-city-btn" data-name="Miskolc" data-lat="48.1035" data-lon="20.7784">Miskolc</button>
+          <button type="button" class="quick-city-btn" data-name="Pécs" data-lat="46.0727" data-lon="18.2323">Pécs</button>
+          <button type="button" class="quick-city-btn" data-name="Győr" data-lat="47.6875" data-lon="17.6504">Győr</button>
+        </div>
+        <form id="city-search-form" class="search-form">
+          <input type="text" id="city-search-input" class="search-input" placeholder="Másik város keresése (pl. Székesfehérvár)..." autocomplete="off">
+          <button type="submit" class="search-submit">Keresés</button>
+        </form>
+        <div id="city-search-results" class="search-results"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hír olvasó ablak -->
+  <div id="article-modal" class="modal hidden">
+    <div class="modal-backdrop" id="article-modal-backdrop"></div>
+    <div class="modal-content card article-modal-content">
+      <div class="modal-header">
+        <span id="article-source-badge" class="source-badge">Forrás</span>
+        <button type="button" id="article-modal-close" class="icon-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <h2 id="article-title" class="article-title"></h2>
+        <div id="article-meta" class="muted-small article-meta"></div>
+        <p id="article-summary" class="article-summary"></p>
+        <div class="article-footer">
+          <a id="article-link" href="#" target="_blank" rel="noopener noreferrer" class="primary-btn">Teljes cikk megnyitása</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
