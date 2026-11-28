@@ -140,7 +140,7 @@
   function httpPostJson(url, bodyObj, onSuccess, onError) {
     var xhr = new XMLHttpRequest();
     xhr.open('POST', url, true);
-    xhr.setRequestHeader('Content-Type', 'application/json');
+    xhr.setRequestHeader('Content-Type', 'text/plain');
     xhr.timeout = 12000;
     xhr.onreadystatechange = function () {
       if (xhr.readyState === 4) {
