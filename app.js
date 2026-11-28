@@ -14,6 +14,19 @@
     { id: 'hvg', name: 'HVG', badgeClass: 'badge-hvg', url: 'https://hvg.hu/rss' }
   ];
 
+  var BG_MODES = ['auto', 'twilight', 'day', 'rain'];
+  var BG_FILES = {
+    twilight: 'img/bg-twilight.jpg',
+    day: 'img/bg-day.jpg',
+    rain: 'img/bg-rain.jpg'
+  };
+  var BG_LABELS = {
+    auto: 'Automatikus',
+    twilight: 'Alkonyat',
+    day: 'Nappal',
+    rain: 'Esős'
+  };
+
   var MONTHS_HU = [
     'január', 'február', 'március', 'április', 'május', 'június',
     'július', 'augusztus', 'szeptember', 'október', 'november', 'december'
@@ -23,10 +36,10 @@
     'vasárnap', 'hétfő', 'kedd', 'szerda', 'csütörtök', 'péntek', 'szombat'
   ];
 
-  var SHORT_DAYS_HU = ['Vas', 'Hét', 'Ke', 'Sze', 'Csü', 'Pén', 'Szo'];
-
   // --- Állapot ---
   var currentCity = loadCity();
+  var bgMode = loadBgMode();
+  var lastWeatherCode = null;
   var activeSource = 'all';
   var allArticles = [];
   var isDimmed = false;
@@ -53,6 +66,23 @@
     currentCity = city;
     try {
       localStorage.setItem('ipad_station_city', JSON.stringify(city));
+    } catch (e) {}
+  }
+
+  function loadBgMode() {
+    try {
+      var saved = localStorage.getItem('ipad_station_bg');
+      if (saved && BG_MODES.indexOf(saved) !== -1) {
+        return saved;
+      }
+    } catch (e) {}
+    return 'auto';
+  }
+
+  function saveBgMode(mode) {
+    bgMode = mode;
+    try {
+      localStorage.setItem('ipad_station_bg', mode);
     } catch (e) {}
   }
 
@@ -108,6 +138,28 @@
     xhr.send();
   }
 
+  // --- Háttérkép kezelés ---
+  function applyBackground() {
+    var chosen = bgMode;
+    if (bgMode === 'auto') {
+      var hour = new Date().getHours();
+      var isRainy = lastWeatherCode !== null && (
+        (lastWeatherCode >= 51 && lastWeatherCode <= 67) ||
+        (lastWeatherCode >= 80 && lastWeatherCode <= 82) ||
+        lastWeatherCode >= 95
+      );
+      if (isRainy) {
+        chosen = 'rain';
+      } else if (hour >= 7 && hour < 16) {
+        chosen = 'day';
+      } else {
+        chosen = 'twilight';
+      }
+    }
+    var file = BG_FILES[chosen] || BG_FILES.twilight;
+    document.getElementById('bg-layer').style.backgroundImage = 'url("' + file + '")';
+  }
+
   // --- Óra és Dátum ---
   function updateClock() {
     var now = new Date();
@@ -115,20 +167,19 @@
     var mins = padZero(now.getMinutes());
     var secs = padZero(now.getSeconds());
 
-    var year = now.getFullYear();
     var month = MONTHS_HU[now.getMonth()];
     var day = now.getDate();
     var weekday = DAYS_HU[now.getDay()];
 
     document.getElementById('clock-time').textContent = hours + ':' + mins;
-    document.getElementById('clock-seconds').textContent = secs;
-    document.getElementById('clock-date').textContent = year + '. ' + month + ' ' + day + '., ' + weekday;
+    document.getElementById('clock-seconds').textContent = ':' + secs;
+    document.getElementById('clock-date').textContent = month + ' ' + day + '. \u2022 ' + weekday;
   }
 
-  // --- Időjárás leírások és SVG ikonok (WMO kódok) ---
-  function getWeatherInfo(code) {
-    if (code === 0) return { text: 'Derült ég', icon: 'sun' };
-    if (code === 1 || code === 2) return { text: 'Gyengén felhős', icon: 'partly' };
+  // --- Modern, lágy színátmenetes időjárás SVG ikonok ---
+  function getWeatherInfo(code, isNight) {
+    if (code === 0) return { text: isNight ? 'Derült éjszaka' : 'Derült ég', icon: isNight ? 'moon' : 'sun' };
+    if (code === 1 || code === 2) return { text: 'Gyengén felhős', icon: isNight ? 'partly-night' : 'partly' };
     if (code === 3) return { text: 'Borult', icon: 'cloud' };
     if (code === 45 || code === 48) return { text: 'Ködös', icon: 'fog' };
     if (code >= 51 && code <= 57) return { text: 'Szitálás', icon: 'rain' };
@@ -137,30 +188,76 @@
     if (code >= 80 && code <= 82) return { text: 'Zápor', icon: 'rain' };
     if (code >= 85 && code <= 86) return { text: 'Hózápor', icon: 'snow' };
     if (code >= 95) return { text: 'Zivatar', icon: 'storm' };
-    return { text: 'Változó', icon: 'partly' };
+    return { text: 'Változó', icon: isNight ? 'partly-night' : 'partly' };
   }
 
-  function getWeatherSvg(type) {
+  function getWeatherSvg(type, uid) {
+    var id = uid || 'w';
     if (type === 'sun') {
-      return '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="14" fill="#f7b731"/><g stroke="#f7b731" stroke-width="4" stroke-linecap="round"><line x1="32" y1="6" x2="32" y2="12"/><line x1="32" y1="52" x2="32" y2="58"/><line x1="6" y1="32" x2="12" y2="32"/><line x1="52" y1="32" x2="58" y2="32"/><line x1="13.6" y1="13.6" x2="17.9" y2="17.9"/><line x1="46.1" y1="46.1" x2="50.4" y2="50.4"/><line x1="13.6" y1="50.4" x2="17.9" y2="46.1"/><line x1="46.1" y1="17.9" x2="50.4" y2="13.6"/></g></svg>';
+      return '<svg viewBox="0 0 64 64">' +
+        '<defs><radialGradient id="sg' + id + '" cx="40%" cy="35%" r="65%"><stop offset="0%" stop-color="#fde68a"/><stop offset="100%" stop-color="#f59e0b"/></radialGradient></defs>' +
+        '<circle cx="32" cy="32" r="15" fill="url(#sg' + id + ')"/>' +
+        '<g stroke="#fbbf24" stroke-width="3.2" stroke-linecap="round" opacity="0.9">' +
+          '<line x1="32" y1="7" x2="32" y2="12"/><line x1="32" y1="52" x2="32" y2="57"/>' +
+          '<line x1="7" y1="32" x2="12" y2="32"/><line x1="52" y1="32" x2="57" y2="32"/>' +
+          '<line x1="14.3" y1="14.3" x2="17.8" y2="17.8"/><line x1="46.2" y1="46.2" x2="49.7" y2="49.7"/>' +
+          '<line x1="14.3" y1="49.7" x2="17.8" y2="46.2"/><line x1="46.2" y1="17.8" x2="49.7" y2="14.3"/>' +
+        '</g></svg>';
+    }
+    if (type === 'moon') {
+      return '<svg viewBox="0 0 64 64">' +
+        '<defs><linearGradient id="mg' + id + '" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#e2e8f0"/><stop offset="100%" stop-color="#94a3b8"/></linearGradient></defs>' +
+        '<path d="M44 37A16 16 0 0 1 25 18a16 16 0 1 0 19 19z" fill="url(#mg' + id + ')"/></svg>';
     }
     if (type === 'partly') {
-      return '<svg viewBox="0 0 64 64"><circle cx="24" cy="24" r="10" fill="#f7b731"/><path d="M22 46h24a10 10 0 0 0 1-20 14 14 0 0 0-27-3 11 11 0 0 0 2 23z" fill="#cdd9e5"/></svg>';
+      return '<svg viewBox="0 0 64 64">' +
+        '<defs>' +
+          '<radialGradient id="ps' + id + '" cx="40%" cy="35%" r="65%"><stop offset="0%" stop-color="#fde68a"/><stop offset="100%" stop-color="#f59e0b"/></radialGradient>' +
+          '<linearGradient id="pc' + id + '" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#cbd5e1"/></linearGradient>' +
+        '</defs>' +
+        '<circle cx="40" cy="22" r="11" fill="url(#ps' + id + ')"/>' +
+        '<path d="M18 48h27a10 10 0 0 0 1.5-19.9A14 14 0 0 0 19 25a11 11 0 0 0-1 23z" fill="url(#pc' + id + ')"/></svg>';
+    }
+    if (type === 'partly-night') {
+      return '<svg viewBox="0 0 64 64">' +
+        '<defs>' +
+          '<linearGradient id="pm' + id + '" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#e0f2fe"/><stop offset="100%" stop-color="#93c5fd"/></linearGradient>' +
+          '<linearGradient id="pnc' + id + '" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#f1f5f9"/><stop offset="100%" stop-color="#94a3b8"/></linearGradient>' +
+        '</defs>' +
+        '<path d="M49 28a12 12 0 0 1-14-14 12 12 0 1 0 14 14z" fill="url(#pm' + id + ')"/>' +
+        '<path d="M16 49h27a10 10 0 0 0 1.5-19.9A14 14 0 0 0 17 26a11 11 0 0 0-1 23z" fill="url(#pnc' + id + ')"/></svg>';
     }
     if (type === 'cloud') {
-      return '<svg viewBox="0 0 64 64"><path d="M18 46h28a11 11 0 0 0 2-21.8A15 15 0 0 0 19 20a13 13 0 0 0-1 26z" fill="#9ba3b0"/></svg>';
+      return '<svg viewBox="0 0 64 64">' +
+        '<defs><linearGradient id="cg' + id + '" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#e2e8f0"/><stop offset="100%" stop-color="#94a3b8"/></linearGradient></defs>' +
+        '<path d="M18 47h28a11 11 0 0 0 2-21.8A15 15 0 0 0 19 21a13 13 0 0 0-1 26z" fill="url(#cg' + id + ')"/></svg>';
     }
     if (type === 'fog') {
-      return '<svg viewBox="0 0 64 64"><path d="M18 36h28a10 10 0 0 0 2-19.8A14 14 0 0 0 20 13a12 12 0 0 0-2 23z" fill="#8b949e"/><line x1="14" y1="44" x2="50" y2="44" stroke="#7d8590" stroke-width="4" stroke-linecap="round"/><line x1="18" y1="52" x2="46" y2="52" stroke="#7d8590" stroke-width="4" stroke-linecap="round"/></svg>';
+      return '<svg viewBox="0 0 64 64">' +
+        '<defs><linearGradient id="fg' + id + '" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#64748b"/></linearGradient></defs>' +
+        '<path d="M18 37h28a10 10 0 0 0 2-19.8A14 14 0 0 0 20 14a12 12 0 0 0-2 23z" fill="url(#fg' + id + ')"/>' +
+        '<line x1="14" y1="45" x2="50" y2="45" stroke="#94a3b8" stroke-width="3.5" stroke-linecap="round"/>' +
+        '<line x1="19" y1="53" x2="45" y2="53" stroke="#64748b" stroke-width="3.5" stroke-linecap="round"/></svg>';
     }
     if (type === 'rain') {
-      return '<svg viewBox="0 0 64 64"><path d="M18 38h28a10 10 0 0 0 2-19.8A14 14 0 0 0 20 15a12 12 0 0 0-2 23z" fill="#8b949e"/><line x1="22" y1="44" x2="19" y2="54" stroke="#58a6ff" stroke-width="4" stroke-linecap="round"/><line x1="33" y1="44" x2="30" y2="54" stroke="#58a6ff" stroke-width="4" stroke-linecap="round"/><line x1="44" y1="44" x2="41" y2="54" stroke="#58a6ff" stroke-width="4" stroke-linecap="round"/></svg>';
+      return '<svg viewBox="0 0 64 64">' +
+        '<defs><linearGradient id="rg' + id + '" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#64748b"/></linearGradient></defs>' +
+        '<path d="M18 38h28a10 10 0 0 0 2-19.8A14 14 0 0 0 20 15a12 12 0 0 0-2 23z" fill="url(#rg' + id + ')"/>' +
+        '<line x1="23" y1="44" x2="19" y2="55" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/>' +
+        '<line x1="34" y1="44" x2="30" y2="55" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/>' +
+        '<line x1="45" y1="44" x2="41" y2="55" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/></svg>';
     }
     if (type === 'snow') {
-      return '<svg viewBox="0 0 64 64"><path d="M18 38h28a10 10 0 0 0 2-19.8A14 14 0 0 0 20 15a12 12 0 0 0-2 23z" fill="#9ba3b0"/><circle cx="22" cy="48" r="3" fill="#ffffff"/><circle cx="32" cy="52" r="3" fill="#ffffff"/><circle cx="42" cy="48" r="3" fill="#ffffff"/></svg>';
+      return '<svg viewBox="0 0 64 64">' +
+        '<defs><linearGradient id="sng' + id + '" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#e2e8f0"/><stop offset="100%" stop-color="#94a3b8"/></linearGradient></defs>' +
+        '<path d="M18 38h28a10 10 0 0 0 2-19.8A14 14 0 0 0 20 15a12 12 0 0 0-2 23z" fill="url(#sng' + id + ')"/>' +
+        '<circle cx="22" cy="48" r="3" fill="#e0f2fe"/><circle cx="32" cy="53" r="3" fill="#e0f2fe"/><circle cx="42" cy="48" r="3" fill="#e0f2fe"/></svg>';
     }
     if (type === 'storm') {
-      return '<svg viewBox="0 0 64 64"><path d="M18 38h28a10 10 0 0 0 2-19.8A14 14 0 0 0 20 15a12 12 0 0 0-2 23z" fill="#7d8590"/><polygon points="34,38 25,50 32,50 28,60 41,46 34,46" fill="#f7b731"/></svg>';
+      return '<svg viewBox="0 0 64 64">' +
+        '<defs><linearGradient id="stg' + id + '" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#94a3b8"/><stop offset="100%" stop-color="#475569"/></linearGradient></defs>' +
+        '<path d="M18 38h28a10 10 0 0 0 2-19.8A14 14 0 0 0 20 15a12 12 0 0 0-2 23z" fill="url(#stg' + id + ')"/>' +
+        '<polygon points="35,38 25,50 32,50 28,60 42,46 35,46" fill="#fbbf24"/></svg>';
     }
     return '';
   }
@@ -170,54 +267,78 @@
     var url = 'https://api.open-meteo.com/v1/forecast?latitude=' +
       encodeURIComponent(currentCity.lat) +
       '&longitude=' + encodeURIComponent(currentCity.lon) +
-      '&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m' +
+      '&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,is_day' +
       '&daily=weather_code,temperature_2m_max,temperature_2m_min' +
       '&timezone=auto&forecast_days=5';
 
     httpGetJson(url, function (data) {
       if (!data || !data.current) return;
       var cur = data.current;
-      var info = getWeatherInfo(cur.weather_code);
+      var isNight = cur.is_day === 0;
+      lastWeatherCode = cur.weather_code;
+      applyBackground();
+
+      var info = getWeatherInfo(cur.weather_code, isNight);
 
       document.getElementById('weather-temp').textContent = Math.round(cur.temperature_2m) + '°';
       document.getElementById('weather-desc').textContent = info.text;
-      document.getElementById('weather-icon').innerHTML = getWeatherSvg(info.icon);
+      document.getElementById('weather-icon').innerHTML = getWeatherSvg(info.icon, 'cur');
       document.getElementById('weather-feels').textContent = Math.round(cur.apparent_temperature) + '°';
       document.getElementById('weather-humidity').textContent = Math.round(cur.relative_humidity_2m) + '%';
       document.getElementById('weather-wind').textContent = Math.round(cur.wind_speed_10m) + ' km/h';
 
       var now = new Date();
       document.getElementById('weather-updated').textContent =
-        'Frissítve: ' + padZero(now.getHours()) + ':' + padZero(now.getMinutes());
+        padZero(now.getHours()) + ':' + padZero(now.getMinutes());
 
       renderForecast(data.daily);
     }, function () {
-      document.getElementById('weather-updated').textContent = 'Hiba a frissítésnél';
+      document.getElementById('weather-updated').textContent = 'Frissítési hiba';
     });
+  }
+
+  function capitalize(str) {
+    if (!str) return '';
+    return str.charAt(0).toUpperCase() + str.slice(1);
   }
 
   function renderForecast(daily) {
     var container = document.getElementById('forecast-list');
     if (!daily || !daily.time) {
-      container.innerHTML = '<div class="muted-small">Nincs előrejelzés</div>';
+      container.innerHTML = '<div class="muted-meta">Nincs előrejelzés</div>';
       return;
     }
 
-    var html = '';
-    // Ma + következő 3 nap (összesen 4 sor, hogy kényelmesen elférjen)
     var count = Math.min(4, daily.time.length);
-    for (var i = 0; i < count; i++) {
+    var globalMin = 999;
+    var globalMax = -999;
+    var i;
+    for (i = 0; i < count; i++) {
+      if (daily.temperature_2m_min[i] < globalMin) globalMin = daily.temperature_2m_min[i];
+      if (daily.temperature_2m_max[i] > globalMax) globalMax = daily.temperature_2m_max[i];
+    }
+    var range = Math.max(1, globalMax - globalMin);
+
+    var html = '';
+    for (i = 0; i < count; i++) {
       var dateParts = daily.time[i].split('-');
       var d = new Date(parseInt(dateParts[0], 10), parseInt(dateParts[1], 10) - 1, parseInt(dateParts[2], 10));
-      var dayLabel = i === 0 ? 'Ma' : (i === 1 ? 'Holnap' : SHORT_DAYS_HU[d.getDay()]);
-      var info = getWeatherInfo(daily.weather_code[i]);
+      var dayLabel = i === 0 ? 'Ma' : (i === 1 ? 'Holnap' : capitalize(DAYS_HU[d.getDay()]));
+      var info = getWeatherInfo(daily.weather_code[i], false);
       var maxT = Math.round(daily.temperature_2m_max[i]);
       var minT = Math.round(daily.temperature_2m_min[i]);
 
-      html += '<div class="forecast-row">' +
+      var leftPct = Math.round(((daily.temperature_2m_min[i] - globalMin) / range) * 60);
+      var widthPct = Math.max(30, Math.round(((daily.temperature_2m_max[i] - daily.temperature_2m_min[i]) / range) * 100));
+      if (leftPct + widthPct > 100) widthPct = 100 - leftPct;
+
+      html += '<div class="forecast-col">' +
         '<div class="forecast-day">' + dayLabel + '</div>' +
-        '<div class="forecast-icon">' + getWeatherSvg(info.icon) + '</div>' +
-        '<div class="forecast-temps"><span class="temp-max">' + maxT + '°</span><span class="temp-min">' + minT + '°</span></div>' +
+        '<div class="forecast-icon">' + getWeatherSvg(info.icon, 'f' + i) + '</div>' +
+        '<div class="forecast-bar-track">' +
+          '<div class="forecast-bar-fill" style="margin-left:' + leftPct + '%;width:' + widthPct + '%;"></div>' +
+        '</div>' +
+        '<div class="forecast-temps">' + maxT + '°<span class="temp-sep">/</span><span class="temp-min">' + minT + '°</span></div>' +
       '</div>';
     }
     container.innerHTML = html;
@@ -272,7 +393,8 @@
           });
           allArticles = collected;
           var now = new Date();
-          statusEl.textContent = 'Utolsó frissítés: ' + padZero(now.getHours()) + ':' + padZero(now.getMinutes()) +
+          statusEl.textContent = 'Háttér: ' + BG_LABELS[bgMode] + '  \u2022  Frissítve: ' +
+            padZero(now.getHours()) + ':' + padZero(now.getMinutes()) +
             (failed > 0 ? ' (részleges)' : '');
           renderNews();
         } else {
@@ -308,25 +430,26 @@
       return;
     }
 
-    var limit = Math.min(30, filtered.length);
+    var limit = Math.min(25, filtered.length);
     var html = '';
     for (var j = 0; j < limit; j++) {
       var art = filtered[j];
-      html += '<div class="news-item" data-index="' + j + '">' +
+      var itemClass = j === 0 ? 'news-featured' : 'news-item';
+      var excerptLen = j === 0 ? 150 : 105;
+      html += '<div class="' + itemClass + '" data-idx="' + j + '">' +
         '<div class="news-item-top">' +
           '<span class="source-badge ' + art.badgeClass + '">' + art.sourceName + '</span>' +
           '<span class="news-time">' + formatNewsTime(art.timestamp, art.pubDate) + '</span>' +
         '</div>' +
         '<div class="news-title">' + escapeHtml(art.title) + '</div>' +
-        '<div class="news-excerpt">' + escapeHtml(truncate(art.summary, 130)) + '</div>' +
+        '<div class="news-excerpt">' + escapeHtml(truncate(art.summary, excerptLen)) + '</div>' +
       '</div>';
     }
     listEl.innerHTML = html;
 
-    // Kattintás kezelése a cikkekre
-    var items = listEl.getElementsByClassName('news-item');
-    for (var k = 0; k < items.length; k++) {
-      items[k].onclick = (function (article) {
+    var nodes = listEl.children;
+    for (var k = 0; k < nodes.length; k++) {
+      nodes[k].onclick = (function (article) {
         return function () {
           openArticleModal(article);
         };
@@ -364,17 +487,17 @@
   function searchCity(query) {
     var resultsEl = document.getElementById('city-search-results');
     if (!query || query.length < 2) {
-      resultsEl.innerHTML = '<div class="muted-small">Írj be legalább 2 betűt!</div>';
+      resultsEl.innerHTML = '<div class="muted-meta">Írj be legalább 2 betűt!</div>';
       return;
     }
-    resultsEl.innerHTML = '<div class="muted-small">Keresés...</div>';
+    resultsEl.innerHTML = '<div class="muted-meta">Keresés...</div>';
 
     var url = 'https://geocoding-api.open-meteo.com/v1/search?name=' +
       encodeURIComponent(query) + '&count=5&language=hu&format=json';
 
     httpGetJson(url, function (data) {
       if (!data || !data.results || data.results.length === 0) {
-        resultsEl.innerHTML = '<div class="muted-small">Nem található ilyen város.</div>';
+        resultsEl.innerHTML = '<div class="muted-meta">Nem található ilyen város.</div>';
         return;
       }
       var html = '';
@@ -396,13 +519,12 @@
         })(data.results[j]);
       }
     }, function () {
-      resultsEl.innerHTML = '<div class="muted-small">Hiba a keresés közben.</div>';
+      resultsEl.innerHTML = '<div class="muted-meta">Hiba a keresés közben.</div>';
     });
   }
 
-  // --- Eseménykezelők bekötése ---
+  // --- Eseménykezelők ---
   function initEvents() {
-    // Hírforrás fülek
     var tabs = document.getElementById('news-tabs').getElementsByClassName('tab-btn');
     for (var i = 0; i < tabs.length; i++) {
       tabs[i].onclick = function () {
@@ -415,19 +537,26 @@
       };
     }
 
-    // Frissítés gomb
+    document.getElementById('bg-btn').onclick = function () {
+      var idx = BG_MODES.indexOf(bgMode);
+      var nextMode = BG_MODES[(idx + 1) % BG_MODES.length];
+      saveBgMode(nextMode);
+      applyBackground();
+      var now = new Date();
+      document.getElementById('news-status').textContent =
+        'Háttér: ' + BG_LABELS[bgMode] + '  \u2022  ' + padZero(now.getHours()) + ':' + padZero(now.getMinutes());
+    };
+
     document.getElementById('refresh-btn').onclick = function () {
       fetchWeather();
       fetchAllNews();
     };
 
-    // Éjszakai sötétítés gomb
     document.getElementById('dim-btn').onclick = function () {
       isDimmed = !isDimmed;
       document.body.className = isDimmed ? 'dimmed' : '';
     };
 
-    // Város modal
     document.getElementById('city-btn').onclick = openCityModal;
     document.getElementById('city-modal-close').onclick = closeCityModal;
     document.getElementById('city-modal-backdrop').onclick = closeCityModal;
@@ -452,12 +581,12 @@
       return false;
     };
 
-    // Cikk modal
     document.getElementById('article-modal-close').onclick = closeArticleModal;
     document.getElementById('article-modal-backdrop').onclick = closeArticleModal;
   }
 
   // --- Indítás ---
+  applyBackground();
   updateClock();
   setInterval(updateClock, 1000);
 
@@ -465,7 +594,6 @@
   fetchWeather();
   fetchAllNews();
 
-  // Automatikus frissítés: időjárás 20 percenként, hírek 15 percenként
   setInterval(fetchWeather, 20 * 60 * 1000);
   setInterval(fetchAllNews, 15 * 60 * 1000);
 })();
