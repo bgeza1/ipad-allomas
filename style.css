@@ -349,70 +349,91 @@ body.dimmed .app-container {
   min-width: 0;
 }
 
-/* Tőzsde widget (SPY & TQQQ) */
-.stocks-card {
-  padding: 16px 22px;
+/* Portfólió widget */
+.portfolio-card {
+  padding: 18px 24px;
   margin-bottom: 18px;
   -webkit-flex-shrink: 0;
   flex-shrink: 0;
+  cursor: pointer;
 }
 
-.stocks-grid {
-  display: -webkit-flex;
-  display: flex;
-  -webkit-align-items: center;
-  align-items: center;
-}
-
-.stock-tile {
-  -webkit-flex: 1;
-  flex: 1;
-  min-width: 0;
-}
-
-.stock-divider {
-  width: 1px;
-  height: 54px;
-  background-color: rgba(255, 255, 255, 0.12);
-  margin: 0 22px;
-}
-
-.stock-top {
+.portfolio-top {
   display: -webkit-flex;
   display: flex;
   -webkit-justify-content: space-between;
   justify-content: space-between;
   -webkit-align-items: center;
   align-items: center;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
 }
 
-.stock-id {
+.portfolio-title-wrap {
   display: -webkit-flex;
   display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+}
+
+.portfolio-label {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  color: rgba(255, 255, 255, 0.72);
+  margin-right: 10px;
+}
+
+.portfolio-badge {
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.52);
+  background-color: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  padding: 2px 10px;
+}
+
+.portfolio-bottom {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
   -webkit-align-items: baseline;
   align-items: baseline;
 }
 
-.stock-symbol {
-  font-size: 18px;
+.portfolio-total {
+  font-size: 40px;
   font-weight: 800;
-  letter-spacing: 0.6px;
+  letter-spacing: -1.5px;
+  line-height: 1.05;
   color: #ffffff;
-  margin-right: 8px;
 }
 
-.stock-name {
-  font-size: 12px;
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.5);
+.portfolio-right-meta {
+  text-align: right;
+}
+
+.portfolio-abs {
+  font-size: 16px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.7);
+  margin-bottom: 2px;
+}
+
+.portfolio-abs.up {
+  color: #5eead4;
+}
+
+.portfolio-abs.down {
+  color: #fda4af;
 }
 
 .stock-pill {
   display: inline-block;
-  padding: 3px 10px;
+  padding: 4px 11px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 800;
   letter-spacing: 0.3px;
 }
@@ -434,34 +455,66 @@ body.dimmed .app-container {
   color: rgba(255, 255, 255, 0.65);
 }
 
-.stock-bottom {
-  display: -webkit-flex;
-  display: flex;
-  -webkit-align-items: baseline;
-  align-items: baseline;
-  -webkit-justify-content: space-between;
-  justify-content: space-between;
+/* Portfólió bontás modal lista */
+.portfolio-modal-content {
+  max-width: 600px;
 }
 
-.stock-price {
-  font-size: 32px;
+.portfolio-row {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+  -webkit-align-items: center;
+  align-items: center;
+  padding: 12px 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.portfolio-row:last-child {
+  border-bottom: none;
+}
+
+.p-row-left {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+}
+
+.p-row-sym {
+  font-size: 16px;
   font-weight: 800;
-  letter-spacing: -1px;
-  line-height: 1.05;
   color: #ffffff;
 }
 
-.stock-abs {
-  font-size: 13px;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.58);
+.p-row-name {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.52);
+  margin-top: 2px;
 }
 
-.stock-abs.up {
+.p-row-right {
+  text-align: right;
+}
+
+.p-row-val {
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.p-row-sub {
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+.p-row-sub.up {
   color: #5eead4;
 }
 
-.stock-abs.down {
+.p-row-sub.down {
   color: #fda4af;
 }
 
