@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
   <!-- Teljes képernyős helyi hangulatháttér -->
@@ -75,39 +75,22 @@
       </section>
     </aside>
 
-    <!-- Jobb oldal: Tőzsde widget + Összevont Hírek panel -->
+    <!-- Jobb oldal: Portfólió widget + Összevont Hírek panel -->
     <main class="right-column">
-      <!-- Tőzsdei tickerek (SPY & TQQQ) -->
-      <section class="glass-card stocks-card">
-        <div class="stocks-grid">
-          <div class="stock-tile" id="stock-spy">
-            <div class="stock-top">
-              <div class="stock-id">
-                <span class="stock-symbol">SPY</span>
-                <span class="stock-name">S&amp;P 500 ETF</span>
-              </div>
-              <span id="spy-change-pill" class="stock-pill neutral">--%</span>
-            </div>
-            <div class="stock-bottom">
-              <span id="spy-price" class="stock-price">$--.--</span>
-              <span id="spy-change-abs" class="stock-abs">--</span>
-            </div>
+      <!-- Portfólió összérték widget (koppintásra részletes 9 eszközös bontás) -->
+      <section id="portfolio-card" class="glass-card portfolio-card" title="Koppints a 9 eszköz részletes bontásához">
+        <div class="portfolio-top">
+          <div class="portfolio-title-wrap">
+            <span class="portfolio-label">PORTFÓLIÓ</span>
+            <span class="portfolio-badge">9 eszköz &bull; Részletek &#9656;</span>
           </div>
-
-          <div class="stock-divider"></div>
-
-          <div class="stock-tile" id="stock-tqqq">
-            <div class="stock-top">
-              <div class="stock-id">
-                <span class="stock-symbol">TQQQ</span>
-                <span class="stock-name">3x Nasdaq-100</span>
-              </div>
-              <span id="tqqq-change-pill" class="stock-pill neutral">--%</span>
-            </div>
-            <div class="stock-bottom">
-              <span id="tqqq-price" class="stock-price">$--.--</span>
-              <span id="tqqq-change-abs" class="stock-abs">--</span>
-            </div>
+          <span id="portfolio-change-pill" class="stock-pill neutral">--%</span>
+        </div>
+        <div class="portfolio-bottom">
+          <div id="portfolio-total" class="portfolio-total">$--,--</div>
+          <div class="portfolio-right-meta">
+            <div id="portfolio-change-abs" class="portfolio-abs">-- ma</div>
+            <div id="portfolio-updated" class="muted-meta">Frissítés...</div>
           </div>
         </div>
       </section>
@@ -197,6 +180,25 @@
     </div>
   </div>
 
-  <script src="app.js?v=5"></script>
+  <!-- Portfólió bontás ablak -->
+  <div id="portfolio-modal" class="modal hidden">
+    <div class="modal-backdrop" id="portfolio-modal-backdrop"></div>
+    <div class="modal-content glass-card portfolio-modal-content">
+      <div class="modal-header">
+        <div>
+          <h3>Portfólió bontás</h3>
+          <div id="portfolio-modal-sub" class="muted-meta">9 eszköz &bull; USD</div>
+        </div>
+        <button type="button" id="portfolio-modal-close" class="icon-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="portfolio-breakdown-list" class="portfolio-list">
+          <div class="muted-meta">Adatok betöltése...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js?v=6"></script>
 </body>
 </html>
