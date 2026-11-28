@@ -165,50 +165,164 @@
     xhr.send(JSON.stringify(bodyObj));
   }
 
-  // --- Tőzsdei árfolyamok (SPY & TQQQ - TradingView CORS API) ---
-  function updateStockTile(prefix, price, pctChange, absChange) {
-    var priceEl = document.getElementById(prefix + '-price');
-    var pillEl = document.getElementById(prefix + '-change-pill');
-    var absEl = document.getElementById(prefix + '-change-abs');
+  // --- Portfólió (9 eszköz, USD-ben számolva, óránként frissülve) ---
+  var PORTFOLIO = [
+    { tv: 'NASDAQ:QQQ',  symbol: 'QQQ',    name: 'Invesco QQQ',               units: 6.35341 },
+    { tv: 'AMEX:VOO',    symbol: 'VOO',    name: 'Vanguard S&P 500 ETF',      units: 6.08179 },
+    { tv: 'NASDAQ:NVDA', symbol: 'NVDA',   name: 'NVIDIA Corporation',        units: 14.61895 },
+    { tv: 'NASDAQ:MSFT', symbol: 'MSFT',   name: 'Microsoft',                 units: 3.68504 },
+    { tv: 'NASDAQ:AAPL', symbol: 'AAPL',   name: 'Apple',                     units: 2.05434 },
+    { tv: 'LSE:SWDA',    symbol: 'SWDA.L', name: 'iShares Core MSCI World',   units: 4.601228 },
+    { tv: 'NASDAQ:META', symbol: 'META',   name: 'Meta Platforms',            units: 0.43668 },
+    { tv: 'NASDAQ:AMZN', symbol: 'AMZN',   name: 'Amazon.com',                units: 0.28751 },
+    { tv: 'XETR:RHM',    symbol: 'RHM.DE', name: 'Rheinmetall AG',            units: 0.05388 }
+  ];
 
-    if (typeof price === 'number') {
-      priceEl.textContent = '$' + price.toFixed(2);
-    }
+  var latestPortfolioRows = [];
 
-    var isUp = typeof pctChange === 'number' && pctChange >= 0;
-    var sign = isUp ? '+' : '';
-    var dirClass = typeof pctChange === 'number' ? (isUp ? 'up' : 'down') : 'neutral';
-
-    if (typeof pctChange === 'number') {
-      pillEl.textContent = sign + pctChange.toFixed(2) + '%';
-      pillEl.className = 'stock-pill ' + dirClass;
-    }
-
-    if (typeof absChange === 'number') {
-      absEl.textContent = (absChange >= 0 ? '+$' : '-$') + Math.abs(absChange).toFixed(2);
-      absEl.className = 'stock-abs ' + dirClass;
-    }
+  function formatUsd(num) {
+    var fixed = Math.abs(num).toFixed(2);
+    var parts = fixed.split('.');
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return (num < 0 ? '-$' : '$') + parts.join('.');
   }
 
-  function fetchStocks() {
+  function formatNativePrice(price, currency) {
+    if (currency === 'GBX') return '£' + (price / 100).toFixed(2);
+    if (currency === 'GBP') return '£' + price.toFixed(2);
+    if (currency === 'EUR') return '€' + price.toFixed(2);
+    return '$' + price.toFixed(2);
+  }
+
+  function fetchPortfolio() {
+    var tickers = [];
+    for (var i = 0; i < PORTFOLIO.length; i++) {
+      tickers.push(PORTFOLIO[i].tv);
+    }
+    tickers.push('FX_IDC:GBPUSD');
+    tickers.push('FX_IDC:EURUSD');
+
     var payload = {
-      symbols: { tickers: ['AMEX:SPY', 'NASDAQ:TQQQ'] },
-      columns: ['close', 'change', 'change_abs']
+      symbols: { tickers: tickers },
+      columns: ['close', 'change', 'change_abs', 'currency']
     };
-    httpPostJson('https://scanner.tradingview.com/america/scan', payload, function (data) {
+
+    httpPostJson('https://scanner.tradingview.com/global/scan', payload, function (data) {
       if (!data || !data.data) return;
-      for (var i = 0; i < data.data.length; i++) {
-        var row = data.data[i];
-        if (!row || !row.d) continue;
-        if (row.s === 'AMEX:SPY') {
-          updateStockTile('spy', row.d[0], row.d[1], row.d[2]);
-        } else if (row.s === 'NASDAQ:TQQQ') {
-          updateStockTile('tqqq', row.d[0], row.d[1], row.d[2]);
+
+      var map = {};
+      for (var j = 0; j < data.data.length; j++) {
+        var item = data.data[j];
+        if (item && item.s && item.d) {
+          map[item.s] = item.d;
         }
       }
+
+      var gbpUsd = (map['FX_IDC:GBPUSD'] && typeof map['FX_IDC:GBPUSD'][0] === 'number') ? map['FX_IDC:GBPUSD'][0] : 1.30;
+      var eurUsd = (map['FX_IDC:EURUSD'] && typeof map['FX_IDC:EURUSD'][0] === 'number') ? map['FX_IDC:EURUSD'][0] : 1.09;
+
+      var totalUsd = 0;
+      var totalChangeUsd = 0;
+      var totalPrevUsd = 0;
+      var rows = [];
+
+      for (var k = 0; k < PORTFOLIO.length; k++) {
+        var pos = PORTFOLIO[k];
+        var d = map[pos.tv];
+        if (!d || typeof d[0] !== 'number') continue;
+
+        var price = d[0];
+        var pct = typeof d[1] === 'number' ? d[1] : 0;
+        var absChg = typeof d[2] === 'number' ? d[2] : 0;
+        var curr = d[3] || 'USD';
+
+        var usdRate = 1;
+        if (curr === 'GBX') usdRate = gbpUsd / 100;
+        else if (curr === 'GBP') usdRate = gbpUsd;
+        else if (curr === 'EUR') usdRate = eurUsd;
+
+        var valUsd = price * usdRate * pos.units;
+        var chgUsd = absChg * usdRate * pos.units;
+
+        totalUsd += valUsd;
+        totalChangeUsd += chgUsd;
+        totalPrevUsd += (valUsd - chgUsd);
+
+        rows.push({
+          symbol: pos.symbol,
+          name: pos.name,
+          units: pos.units,
+          price: price,
+          currency: curr,
+          pct: pct,
+          valueUsd: valUsd,
+          changeUsd: chgUsd
+        });
+      }
+
+      if (rows.length === 0) return;
+
+      rows.sort(function (a, b) {
+        return b.valueUsd - a.valueUsd;
+      });
+      latestPortfolioRows = rows;
+
+      var totalPct = totalPrevUsd > 0 ? (totalChangeUsd / totalPrevUsd) * 100 : 0;
+      var isUp = totalChangeUsd >= 0;
+      var dirClass = isUp ? 'up' : 'down';
+
+      document.getElementById('portfolio-total').textContent = formatUsd(totalUsd);
+
+      var pillEl = document.getElementById('portfolio-change-pill');
+      pillEl.textContent = (isUp ? '+' : '') + totalPct.toFixed(2) + '%';
+      pillEl.className = 'stock-pill ' + dirClass;
+
+      var absEl = document.getElementById('portfolio-change-abs');
+      absEl.textContent = (isUp ? '+' : '') + formatUsd(totalChangeUsd) + ' ma';
+      absEl.className = 'portfolio-abs ' + dirClass;
+
+      var now = new Date();
+      document.getElementById('portfolio-updated').textContent =
+        'Frissítve: ' + padZero(now.getHours()) + ':' + padZero(now.getMinutes());
+
+      renderPortfolioBreakdown(totalUsd, totalChangeUsd, totalPct);
     }, function () {
-      // Hiba esetén hagyjuk meg az utolsó sikeres értéket
+      // Hiba esetén marad az utolsó sikeres érték
     });
+  }
+
+  function renderPortfolioBreakdown(totalUsd, totalChangeUsd, totalPct) {
+    var subEl = document.getElementById('portfolio-modal-sub');
+    var isUpTotal = totalChangeUsd >= 0;
+    subEl.textContent = 'Összesen: ' + formatUsd(totalUsd) + ' (' +
+      (isUpTotal ? '+' : '') + totalPct.toFixed(2) + '% ma)';
+
+    var listEl = document.getElementById('portfolio-breakdown-list');
+    var html = '';
+    for (var i = 0; i < latestPortfolioRows.length; i++) {
+      var r = latestPortfolioRows[i];
+      var isUp = r.pct >= 0;
+      var dirClass = isUp ? 'up' : 'down';
+      html += '<div class="portfolio-row">' +
+        '<div class="p-row-left">' +
+          '<span class="p-row-sym">' + escapeHtml(r.symbol) + '</span>' +
+          '<span class="p-row-name">' + escapeHtml(r.name) + ' &bull; ' + r.units + ' db &bull; ' + formatNativePrice(r.price, r.currency) + '</span>' +
+        '</div>' +
+        '<div class="p-row-right">' +
+          '<div class="p-row-val">' + formatUsd(r.valueUsd) + '</div>' +
+          '<div class="p-row-sub ' + dirClass + '">' + (isUp ? '+' : '') + r.pct.toFixed(2) + '% (' + (r.changeUsd >= 0 ? '+' : '') + formatUsd(r.changeUsd) + ')</div>' +
+        '</div>' +
+      '</div>';
+    }
+    listEl.innerHTML = html;
+  }
+
+  function openPortfolioModal() {
+    document.getElementById('portfolio-modal').className = 'modal';
+  }
+
+  function closePortfolioModal() {
+    document.getElementById('portfolio-modal').className = 'modal hidden';
   }
 
   // --- Háttérkép kezelés ---
@@ -603,9 +717,14 @@
 
     document.getElementById('refresh-btn').onclick = function () {
       fetchWeather();
-      fetchStocks();
+      fetchPortfolio();
       fetchAllNews();
     };
+
+    // Portfólió modal
+    document.getElementById('portfolio-card').onclick = openPortfolioModal;
+    document.getElementById('portfolio-modal-close').onclick = closePortfolioModal;
+    document.getElementById('portfolio-modal-backdrop').onclick = closePortfolioModal;
 
     document.getElementById('dim-btn').onclick = function () {
       isDimmed = !isDimmed;
@@ -647,10 +766,10 @@
 
   initEvents();
   fetchWeather();
-  fetchStocks();
+  fetchPortfolio();
   fetchAllNews();
 
   setInterval(fetchWeather, 20 * 60 * 1000);
-  setInterval(fetchStocks, 5 * 60 * 1000);
+  setInterval(fetchPortfolio, 60 * 60 * 1000);
   setInterval(fetchAllNews, 60 * 60 * 1000);
 })();
