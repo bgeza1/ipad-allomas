@@ -40,7 +40,6 @@
   var currentCity = loadCity();
   var bgMode = loadBgMode();
   var lastWeatherCode = null;
-  var activeSource = 'all';
   var allArticles = [];
   var isDimmed = false;
 
@@ -136,6 +135,80 @@
       if (onError) onError(new Error('Hálózati hiba'));
     };
     xhr.send();
+  }
+
+  function httpPostJson(url, bodyObj, onSuccess, onError) {
+    var xhr = new XMLHttpRequest();
+    xhr.open('POST', url, true);
+    xhr.setRequestHeader('Content-Type', 'application/json');
+    xhr.timeout = 12000;
+    xhr.onreadystatechange = function () {
+      if (xhr.readyState === 4) {
+        if (xhr.status >= 200 && xhr.status < 300) {
+          try {
+            var data = JSON.parse(xhr.responseText);
+            onSuccess(data);
+          } catch (e) {
+            if (onError) onError(e);
+          }
+        } else {
+          if (onError) onError(new Error('HTTP ' + xhr.status));
+        }
+      }
+    };
+    xhr.ontimeout = function () {
+      if (onError) onError(new Error('Időtúllépés'));
+    };
+    xhr.onerror = function () {
+      if (onError) onError(new Error('Hálózati hiba'));
+    };
+    xhr.send(JSON.stringify(bodyObj));
+  }
+
+  // --- Tőzsdei árfolyamok (SPY & TQQQ - TradingView CORS API) ---
+  function updateStockTile(prefix, price, pctChange, absChange) {
+    var priceEl = document.getElementById(prefix + '-price');
+    var pillEl = document.getElementById(prefix + '-change-pill');
+    var absEl = document.getElementById(prefix + '-change-abs');
+
+    if (typeof price === 'number') {
+      priceEl.textContent = '$' + price.toFixed(2);
+    }
+
+    var isUp = typeof pctChange === 'number' && pctChange >= 0;
+    var sign = isUp ? '+' : '';
+    var dirClass = typeof pctChange === 'number' ? (isUp ? 'up' : 'down') : 'neutral';
+
+    if (typeof pctChange === 'number') {
+      pillEl.textContent = sign + pctChange.toFixed(2) + '%';
+      pillEl.className = 'stock-pill ' + dirClass;
+    }
+
+    if (typeof absChange === 'number') {
+      absEl.textContent = (absChange >= 0 ? '+$' : '-$') + Math.abs(absChange).toFixed(2);
+      absEl.className = 'stock-abs ' + dirClass;
+    }
+  }
+
+  function fetchStocks() {
+    var payload = {
+      symbols: { tickers: ['AMEX:SPY', 'NASDAQ:TQQQ'] },
+      columns: ['close', 'change', 'change_abs']
+    };
+    httpPostJson('https://scanner.tradingview.com/america/scan', payload, function (data) {
+      if (!data || !data.data) return;
+      for (var i = 0; i < data.data.length; i++) {
+        var row = data.data[i];
+        if (!row || !row.d) continue;
+        if (row.s === 'AMEX:SPY') {
+          updateStockTile('spy', row.d[0], row.d[1], row.d[2]);
+        } else if (row.s === 'NASDAQ:TQQQ') {
+          updateStockTile('tqqq', row.d[0], row.d[1], row.d[2]);
+        }
+      }
+    }, function () {
+      // Hiba esetén hagyjuk meg az utolsó sikeres értéket
+    });
   }
 
   // --- Háttérkép kezelés ---
@@ -417,23 +490,16 @@
 
   function renderNews() {
     var listEl = document.getElementById('news-list');
-    var filtered = [];
 
-    for (var i = 0; i < allArticles.length; i++) {
-      if (activeSource === 'all' || allArticles[i].sourceId === activeSource) {
-        filtered.push(allArticles[i]);
-      }
-    }
-
-    if (filtered.length === 0) {
-      listEl.innerHTML = '<div class="news-empty">Nincs megjeleníthető hír ebben a kategóriában.</div>';
+    if (allArticles.length === 0) {
+      listEl.innerHTML = '<div class="news-empty">Nincs megjeleníthető hír.</div>';
       return;
     }
 
-    var limit = Math.min(25, filtered.length);
+    var limit = Math.min(25, allArticles.length);
     var html = '';
     for (var j = 0; j < limit; j++) {
-      var art = filtered[j];
+      var art = allArticles[j];
       var itemClass = j === 0 ? 'news-featured' : 'news-item';
       var excerptLen = j === 0 ? 150 : 105;
       html += '<div class="' + itemClass + '" data-idx="' + j + '">' +
@@ -453,7 +519,7 @@
         return function () {
           openArticleModal(article);
         };
-      })(filtered[k]);
+      })(allArticles[k]);
     }
   }
 
@@ -525,18 +591,6 @@
 
   // --- Eseménykezelők ---
   function initEvents() {
-    var tabs = document.getElementById('news-tabs').getElementsByClassName('tab-btn');
-    for (var i = 0; i < tabs.length; i++) {
-      tabs[i].onclick = function () {
-        for (var j = 0; j < tabs.length; j++) {
-          tabs[j].className = 'tab-btn';
-        }
-        this.className = 'tab-btn active';
-        activeSource = this.getAttribute('data-source');
-        renderNews();
-      };
-    }
-
     document.getElementById('bg-btn').onclick = function () {
       var idx = BG_MODES.indexOf(bgMode);
       var nextMode = BG_MODES[(idx + 1) % BG_MODES.length];
@@ -549,6 +603,7 @@
 
     document.getElementById('refresh-btn').onclick = function () {
       fetchWeather();
+      fetchStocks();
       fetchAllNews();
     };
 
@@ -592,8 +647,10 @@
 
   initEvents();
   fetchWeather();
+  fetchStocks();
   fetchAllNews();
 
   setInterval(fetchWeather, 20 * 60 * 1000);
+  setInterval(fetchStocks, 5 * 60 * 1000);
   setInterval(fetchAllNews, 15 * 60 * 1000);
 })();
