@@ -1,0 +1,604 @@
+/* Alapbeállítások – iOS 10-12 Safari kompatibilis */
+* {
+  -webkit-box-sizing: border-box;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  background-color: #0b0e14;
+  color: #e6edf3;
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Éjszakai extra sötétítés */
+body.dimmed {
+  background-color: #000000;
+}
+body.dimmed .app-container {
+  opacity: 0.45;
+}
+
+.app-container {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: row;
+  flex-direction: row;
+  width: 100%;
+  height: 100%;
+  padding: 16px;
+}
+
+.card {
+  background-color: #151a23;
+  border: 1px solid #242c3a;
+  border-radius: 16px;
+}
+
+/* Bal oldal: Óra + Időjárás */
+.left-panel {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  width: 39%;
+  min-width: 320px;
+  height: 100%;
+  margin-right: 16px;
+}
+
+/* Óra kártya */
+.clock-card {
+  padding: 18px 22px;
+  margin-bottom: 14px;
+  text-align: left;
+}
+
+.clock-top-row {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: baseline;
+  align-items: baseline;
+}
+
+.clock-time {
+  font-size: 72px;
+  font-weight: 700;
+  letter-spacing: -2px;
+  line-height: 1;
+  color: #ffffff;
+}
+
+.clock-seconds {
+  font-size: 26px;
+  font-weight: 500;
+  color: #7d8590;
+  margin-left: 8px;
+}
+
+.clock-date {
+  margin-top: 8px;
+  font-size: 18px;
+  font-weight: 500;
+  color: #58a6ff;
+}
+
+/* Időjárás kártya */
+.weather-card {
+  padding: 16px 22px;
+  margin-bottom: 14px;
+}
+
+.weather-header {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+  -webkit-align-items: center;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.city-btn {
+  background: transparent;
+  border: none;
+  color: #e6edf3;
+  font-size: 20px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 0;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+}
+
+.city-edit-icon {
+  font-size: 14px;
+  color: #7d8590;
+  margin-left: 8px;
+}
+
+.muted-small {
+  font-size: 12px;
+  color: #7d8590;
+}
+
+.weather-main {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  margin: 8px 0 14px 0;
+}
+
+.weather-icon {
+  width: 68px;
+  height: 68px;
+  margin-right: 16px;
+  -webkit-flex-shrink: 0;
+  flex-shrink: 0;
+}
+
+.weather-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.weather-temp {
+  font-size: 46px;
+  font-weight: 700;
+  line-height: 1;
+  color: #ffffff;
+}
+
+.weather-desc {
+  font-size: 16px;
+  color: #9ba3b0;
+  margin-top: 4px;
+}
+
+.weather-details {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+  padding-top: 12px;
+  border-top: 1px solid #242c3a;
+}
+
+.detail-item {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+}
+
+.detail-label {
+  font-size: 12px;
+  color: #7d8590;
+  margin-bottom: 2px;
+}
+
+.detail-value {
+  font-size: 15px;
+  font-weight: 600;
+  color: #e6edf3;
+}
+
+/* Előrejelzés kártya */
+.forecast-card {
+  padding: 14px 22px;
+  -webkit-flex: 1;
+  flex: 1;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+  min-height: 0;
+}
+
+.section-title {
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: #7d8590;
+  margin-bottom: 8px;
+}
+
+.forecast-list {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  -webkit-justify-content: space-around;
+  justify-content: space-around;
+  -webkit-flex: 1;
+  flex: 1;
+}
+
+.forecast-row {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-bottom: 1px solid #1e2531;
+}
+
+.forecast-row:last-child {
+  border-bottom: none;
+}
+
+.forecast-day {
+  width: 90px;
+  font-size: 15px;
+  font-weight: 500;
+  color: #e6edf3;
+}
+
+.forecast-icon {
+  width: 28px;
+  height: 28px;
+}
+
+.forecast-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.forecast-temps {
+  font-size: 15px;
+  font-weight: 600;
+  text-align: right;
+  width: 90px;
+}
+
+.temp-max {
+  color: #ffffff;
+}
+
+.temp-min {
+  color: #7d8590;
+  margin-left: 6px;
+}
+
+/* Jobb oldal: Hírek */
+.right-panel {
+  -webkit-flex: 1;
+  flex: 1;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.news-header {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+  -webkit-align-items: center;
+  align-items: center;
+  padding: 14px 18px;
+  border-bottom: 1px solid #242c3a;
+}
+
+.news-tabs {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-wrap: wrap;
+  flex-wrap: wrap;
+}
+
+.tab-btn {
+  background-color: #1e2531;
+  color: #9ba3b0;
+  border: 1px solid #2a3342;
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  margin-right: 8px;
+  cursor: pointer;
+}
+
+.tab-btn.active {
+  background-color: #1f6feb;
+  border-color: #388bfd;
+  color: #ffffff;
+}
+
+.news-actions {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+}
+
+.icon-btn {
+  background-color: #1e2531;
+  color: #e6edf3;
+  border: 1px solid #2a3342;
+  border-radius: 10px;
+  width: 38px;
+  height: 38px;
+  font-size: 18px;
+  line-height: 1;
+  margin-left: 8px;
+  cursor: pointer;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+}
+
+.news-status {
+  padding: 6px 18px;
+  font-size: 12px;
+  color: #7d8590;
+  border-bottom: 1px solid #1c222d;
+  min-height: 26px;
+}
+
+.news-list {
+  -webkit-flex: 1;
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 8px 18px;
+}
+
+.news-item {
+  padding: 14px 4px;
+  border-bottom: 1px solid #212836;
+  cursor: pointer;
+}
+
+.news-item:last-child {
+  border-bottom: none;
+}
+
+.news-item-top {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.source-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-right: 10px;
+  background-color: #242c3a;
+  color: #e6edf3;
+}
+
+.badge-telex {
+  background-color: #0b4f3a;
+  color: #56d364;
+}
+
+.badge-24hu {
+  background-color: #5c1919;
+  color: #ff7b72;
+}
+
+.badge-hvg {
+  background-color: #5e380a;
+  color: #f0883e;
+}
+
+.news-time {
+  font-size: 12px;
+  color: #7d8590;
+}
+
+.news-title {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #e6edf3;
+  margin-bottom: 4px;
+}
+
+.news-excerpt {
+  font-size: 14px;
+  line-height: 1.4;
+  color: #8b949e;
+}
+
+.news-empty {
+  padding: 40px 20px;
+  text-align: center;
+  color: #7d8590;
+  font-size: 16px;
+}
+
+/* Modális ablakok */
+.modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1000;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal.hidden {
+  display: none;
+}
+
+.modal-backdrop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.75);
+}
+
+.modal-content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 520px;
+  max-height: 85%;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.article-modal-content {
+  max-width: 640px;
+}
+
+.modal-header {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+  -webkit-align-items: center;
+  align-items: center;
+  padding: 16px 20px;
+  border-bottom: 1px solid #242c3a;
+}
+
+.modal-body {
+  padding: 18px 20px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.quick-cities {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-wrap: wrap;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.quick-city-btn {
+  background-color: #1e2531;
+  color: #e6edf3;
+  border: 1px solid #2a3342;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 14px;
+  margin-right: 8px;
+  margin-bottom: 8px;
+  cursor: pointer;
+}
+
+.search-form {
+  display: -webkit-flex;
+  display: flex;
+  margin-bottom: 12px;
+}
+
+.search-input {
+  -webkit-flex: 1;
+  flex: 1;
+  background-color: #0b0e14;
+  border: 1px solid #2a3342;
+  border-radius: 8px;
+  color: #ffffff;
+  padding: 10px 12px;
+  font-size: 15px;
+  margin-right: 8px;
+}
+
+.search-submit, .primary-btn {
+  background-color: #1f6feb;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 16px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+}
+
+.search-result-item {
+  padding: 10px 12px;
+  border-bottom: 1px solid #242c3a;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+.article-title {
+  font-size: 22px;
+  line-height: 1.3;
+  margin-bottom: 8px;
+  color: #ffffff;
+}
+
+.article-meta {
+  margin-bottom: 14px;
+}
+
+.article-summary {
+  font-size: 16px;
+  line-height: 1.55;
+  color: #c9d1d9;
+  margin-bottom: 20px;
+}
+
+.article-footer {
+  text-align: right;
+}
+
+/* Álló (portré) elrendezés ha a felhasználó állítva használja az iPadet */
+@media screen and (max-width: 820px) {
+  html, body {
+    overflow: auto;
+  }
+  .app-container {
+    -webkit-flex-direction: column;
+    flex-direction: column;
+    height: auto;
+    min-height: 100%;
+  }
+  .left-panel {
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    margin-right: 0;
+    margin-bottom: 14px;
+  }
+  .right-panel {
+    min-height: 460px;
+  }
+}
