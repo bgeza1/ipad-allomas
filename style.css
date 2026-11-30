@@ -41,8 +41,8 @@ html, body {
   right: 0;
   bottom: 0;
   z-index: 1;
-  background: -webkit-linear-gradient(135deg, rgba(6, 10, 18, 0.58) 0%, rgba(8, 12, 22, 0.38) 50%, rgba(5, 8, 15, 0.65) 100%);
-  background: linear-gradient(135deg, rgba(6, 10, 18, 0.58) 0%, rgba(8, 12, 22, 0.38) 50%, rgba(5, 8, 15, 0.65) 100%);
+  background: -webkit-linear-gradient(135deg, rgba(6, 10, 18, 0.36) 0%, rgba(8, 12, 22, 0.22) 50%, rgba(5, 8, 15, 0.42) 100%);
+  background: linear-gradient(135deg, rgba(6, 10, 18, 0.36) 0%, rgba(8, 12, 22, 0.22) 50%, rgba(5, 8, 15, 0.42) 100%);
 }
 
 /* Éjszakai extra sötétítés */
@@ -65,14 +65,14 @@ body.dimmed .app-container {
   padding: 24px 26px;
 }
 
-/* Matt üveg kártya (Glassmorphism) */
+/* Átlátszóbb matt üveg kártya (Glassmorphism) */
 .glass-card {
-  background-color: rgba(14, 19, 30, 0.56);
-  -webkit-backdrop-filter: blur(26px);
-  backdrop-filter: blur(26px);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background-color: rgba(10, 15, 25, 0.32);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 24px;
-  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 
 /* Bal oldal */
@@ -187,6 +187,7 @@ body.dimmed .app-container {
   line-height: 1;
   letter-spacing: -3px;
   color: #ffffff;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
 }
 
 .weather-right {
@@ -440,6 +441,7 @@ body.dimmed .app-container {
   letter-spacing: -1.5px;
   line-height: 1.05;
   color: #ffffff;
+  text-shadow: 0 3px 14px rgba(0, 0, 0, 0.45);
 }
 
 .portfolio-right-meta {
@@ -634,13 +636,13 @@ body.dimmed .app-container {
 
 /* Kiemelt első hír (Hero News Card) */
 .news-featured {
-  background-color: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  background-color: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 18px;
   padding: 16px 18px;
   margin-bottom: 14px;
   cursor: pointer;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 .news-featured .news-title {
@@ -648,13 +650,14 @@ body.dimmed .app-container {
   font-weight: 700;
   line-height: 1.3;
   color: #ffffff;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
   margin-bottom: 6px;
 }
 
 .news-featured .news-excerpt {
   font-size: 14px;
   line-height: 1.45;
-  color: rgba(255, 255, 255, 0.72);
+  color: rgba(255, 255, 255, 0.8);
 }
 
 /* További hírek */
@@ -713,13 +716,14 @@ body.dimmed .app-container {
   font-weight: 700;
   line-height: 1.32;
   color: #f4f7fb;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
   margin-bottom: 4px;
 }
 
 .news-excerpt {
   font-size: 13px;
   line-height: 1.4;
-  color: rgba(255, 255, 255, 0.56);
+  color: rgba(255, 255, 255, 0.68);
 }
 
 .news-empty {
