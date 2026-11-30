@@ -16,18 +16,11 @@
     { id: 'hvg', name: 'HVG', badgeClass: 'badge-hvg', url: 'https://hvg.hu/rss' }
   ];
 
-  var BG_MODES = ['auto', 'twilight', 'day', 'rain'];
-  var BG_FILES = {
-    twilight: 'img/bg-twilight.jpg',
-    day: 'img/bg-day.jpg',
-    rain: 'img/bg-rain.jpg'
-  };
-  var BG_LABELS = {
-    auto: 'Automatikus',
-    twilight: 'Alkonyat',
-    day: 'Nappal',
-    rain: 'Esős'
-  };
+  var BUDAPEST_LOCAL_BGS = [
+    'img/bg-twilight.jpg',
+    'img/bg-day.jpg',
+    'img/bg-rain.jpg'
+  ];
 
   var MONTHS_HU = [
     'január', 'február', 'március', 'április', 'május', 'június',
@@ -42,7 +35,9 @@
   var savedCities = loadSavedCities();
   var activeCityIdx = loadActiveCityIdx();
   var currentCity = savedCities[activeCityIdx] || savedCities[0];
-  var bgMode = loadBgMode();
+  var cityPhotosCache = loadCityPhotosCache();
+  var activeCityPhotos = BUDAPEST_LOCAL_BGS;
+  var cityPhotoIndex = 0;
   var lastWeatherCode = null;
   var allArticles = [];
   var isDimmed = false;
@@ -112,6 +107,7 @@
       }, 180);
     }
     fetchWeather();
+    loadCityBackgrounds(currentCity.name);
   }
 
   function addAndSelectCity(city) {
@@ -138,6 +134,7 @@
     renderSavedCitiesModal();
     renderCityDots();
     fetchWeather();
+    loadCityBackgrounds(currentCity.name);
   }
 
   function renderCityDots() {
@@ -450,26 +447,124 @@
     document.getElementById('portfolio-modal').className = 'modal hidden';
   }
 
-  // --- Háttérkép kezelés ---
-  function applyBackground() {
-    var chosen = bgMode;
-    if (bgMode === 'auto') {
-      var hour = new Date().getHours();
-      var isRainy = lastWeatherCode !== null && (
-        (lastWeatherCode >= 51 && lastWeatherCode <= 67) ||
-        (lastWeatherCode >= 80 && lastWeatherCode <= 82) ||
-        lastWeatherCode >= 95
-      );
-      if (isRainy) {
-        chosen = 'rain';
-      } else if (hour >= 7 && hour < 16) {
-        chosen = 'day';
-      } else {
-        chosen = 'twilight';
+  // --- Városonkénti 3-4 háttérkép (Wikipedia + helyi Budapest képek, automatikus váltás) ---
+  function loadCityPhotosCache() {
+    try {
+      var raw = localStorage.getItem('ipad_station_city_photos_v1');
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') return parsed;
+      }
+    } catch (e) {}
+    return {};
+  }
+
+  function saveCityPhotosCache() {
+    try {
+      localStorage.setItem('ipad_station_city_photos_v1', JSON.stringify(cityPhotosCache));
+    } catch (e) {}
+  }
+
+  function setBackgroundUrl(url) {
+    if (!url) return;
+    var img = new Image();
+    img.onload = function () {
+      document.getElementById('bg-layer').style.backgroundImage = 'url("' + url + '")';
+    };
+    img.onerror = function () {
+      document.getElementById('bg-layer').style.backgroundImage = 'url("' + BUDAPEST_LOCAL_BGS[0] + '")';
+    };
+    img.src = url;
+  }
+
+  function showCurrentCityPhoto() {
+    if (!activeCityPhotos || activeCityPhotos.length === 0) {
+      activeCityPhotos = BUDAPEST_LOCAL_BGS;
+    }
+    if (cityPhotoIndex >= activeCityPhotos.length) {
+      cityPhotoIndex = 0;
+    }
+    setBackgroundUrl(activeCityPhotos[cityPhotoIndex]);
+  }
+
+  function nextCityPhoto() {
+    if (!activeCityPhotos || activeCityPhotos.length <= 1) return;
+    cityPhotoIndex = (cityPhotoIndex + 1) % activeCityPhotos.length;
+    showCurrentCityPhoto();
+  }
+
+  function extractWikiPhotos(data) {
+    var results = [];
+    if (!data || !data.query || !data.query.pages) return results;
+    var badRe = /map|flag|coat|logo|plan|crest|seal|wappen|cimer|címer|terkep|térkép|montage|collage|diagram|chart|graph|population|zászló|zaszlo|zsűri|zsuri|portrait|statue|emblem|location|locator|blank|18\d\d|19[0-7]\d/i;
+    var pages = data.query.pages;
+    for (var key in pages) {
+      if (!pages.hasOwnProperty(key)) continue;
+      var p = pages[key];
+      if (!p || !p.imageinfo || !p.imageinfo[0]) continue;
+      var ii = p.imageinfo[0];
+      var title = p.title || '';
+      if (ii.mime === 'image/jpeg' && ii.width > ii.height && ii.width >= 800 && ii.thumburl && !badRe.test(title)) {
+        results.push(ii.thumburl);
       }
     }
-    var file = BG_FILES[chosen] || BG_FILES.twilight;
-    document.getElementById('bg-layer').style.backgroundImage = 'url("' + file + '")';
+    return results.slice(0, 4);
+  }
+
+  function fetchWikiCityPhotos(lang, cityName, onDone) {
+    var url = 'https://' + lang + '.wikipedia.org/w/api.php?action=query&titles=' +
+      encodeURIComponent(cityName) +
+      '&redirects=1&generator=images&gimlimit=30&prop=imageinfo&iiprop=url|size|mime&iiurlwidth=1280&format=json&origin=*';
+    httpGetJson(url, function (data) {
+      onDone(extractWikiPhotos(data));
+    }, function () {
+      onDone([]);
+    });
+  }
+
+  function loadCityBackgrounds(cityName) {
+    var key = (cityName || 'budapest').toLowerCase();
+    cityPhotoIndex = 0;
+
+    if (key === 'budapest') {
+      activeCityPhotos = BUDAPEST_LOCAL_BGS;
+      showCurrentCityPhoto();
+      return;
+    }
+
+    if (cityPhotosCache[key] && cityPhotosCache[key].length > 0) {
+      activeCityPhotos = cityPhotosCache[key];
+      showCurrentCityPhoto();
+      return;
+    }
+
+    fetchWikiCityPhotos('hu', cityName, function (huPhotos) {
+      if (huPhotos.length >= 2) {
+        cityPhotosCache[key] = huPhotos;
+        saveCityPhotosCache();
+        if (currentCity.name.toLowerCase() === key) {
+          activeCityPhotos = huPhotos;
+          cityPhotoIndex = 0;
+          showCurrentCityPhoto();
+        }
+      } else {
+        fetchWikiCityPhotos('en', cityName, function (enPhotos) {
+          var combined = huPhotos.concat(enPhotos).slice(0, 4);
+          if (combined.length > 0) {
+            cityPhotosCache[key] = combined;
+            saveCityPhotosCache();
+            if (currentCity.name.toLowerCase() === key) {
+              activeCityPhotos = combined;
+              cityPhotoIndex = 0;
+              showCurrentCityPhoto();
+            }
+          } else if (currentCity.name.toLowerCase() === key) {
+            activeCityPhotos = BUDAPEST_LOCAL_BGS;
+            showCurrentCityPhoto();
+          }
+        });
+      }
+    });
   }
 
   // --- Óra és Dátum ---
@@ -579,8 +674,8 @@
     var url = 'https://api.open-meteo.com/v1/forecast?latitude=' +
       encodeURIComponent(currentCity.lat) +
       '&longitude=' + encodeURIComponent(currentCity.lon) +
-      '&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,is_day' +
-      '&daily=weather_code,temperature_2m_max,temperature_2m_min' +
+      '&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,is_day' +
+      '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max' +
       '&timezone=auto&forecast_days=5';
 
     httpGetJson(url, function (data) {
@@ -588,7 +683,6 @@
       var cur = data.current;
       var isNight = cur.is_day === 0;
       lastWeatherCode = cur.weather_code;
-      applyBackground();
 
       var info = getWeatherInfo(cur.weather_code, isNight);
 
@@ -596,7 +690,16 @@
       document.getElementById('weather-desc').textContent = info.text;
       document.getElementById('weather-icon').innerHTML = getWeatherSvg(info.icon, 'cur');
       document.getElementById('weather-feels').textContent = Math.round(cur.apparent_temperature) + '°';
-      document.getElementById('weather-humidity').textContent = Math.round(cur.relative_humidity_2m) + '%';
+
+      var precipText = '0 mm';
+      if (data.daily && data.daily.precipitation_sum && data.daily.precipitation_sum.length > 0) {
+        var pSum = data.daily.precipitation_sum[0];
+        var pProb = (data.daily.precipitation_probability_max && data.daily.precipitation_probability_max.length > 0)
+          ? Math.round(data.daily.precipitation_probability_max[0]) : null;
+        var sumStr = (pSum > 0 ? pSum.toFixed(1).replace('.', ',') : '0') + ' mm';
+        precipText = pProb !== null ? (sumStr + ' (' + pProb + '%)') : sumStr;
+      }
+      document.getElementById('weather-precip').textContent = precipText;
       document.getElementById('weather-wind').textContent = Math.round(cur.wind_speed_10m) + ' km/h';
 
       var now = new Date();
@@ -705,7 +808,7 @@
           });
           allArticles = collected;
           var now = new Date();
-          statusEl.textContent = 'Háttér: ' + BG_LABELS[bgMode] + '  \u2022  Frissítve: ' +
+          statusEl.textContent = 'Frissítve: ' +
             padZero(now.getHours()) + ':' + padZero(now.getMinutes()) +
             (failed > 0 ? ' (részleges)' : '');
           renderNews();
@@ -866,13 +969,7 @@
     bindCitySwipe(document.getElementById('forecast-card'));
 
     document.getElementById('bg-btn').onclick = function () {
-      var idx = BG_MODES.indexOf(bgMode);
-      var nextMode = BG_MODES[(idx + 1) % BG_MODES.length];
-      saveBgMode(nextMode);
-      applyBackground();
-      var now = new Date();
-      document.getElementById('news-status').textContent =
-        'Háttér: ' + BG_LABELS[bgMode] + '  \u2022  ' + padZero(now.getHours()) + ':' + padZero(now.getMinutes());
+      nextCityPhoto();
     };
 
     document.getElementById('refresh-btn').onclick = function () {
@@ -907,16 +1004,17 @@
   }
 
   // --- Indítás ---
-  applyBackground();
   updateClock();
   setInterval(updateClock, 1000);
 
   initEvents();
   renderCityDots();
+  loadCityBackgrounds(currentCity.name);
   fetchWeather();
   fetchPortfolio();
   fetchAllNews();
 
+  setInterval(nextCityPhoto, 3 * 60 * 1000);
   setInterval(fetchWeather, 20 * 60 * 1000);
   setInterval(fetchPortfolio, 60 * 60 * 1000);
   setInterval(fetchAllNews, 60 * 60 * 1000);
