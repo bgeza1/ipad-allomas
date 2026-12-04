@@ -675,6 +675,7 @@
       encodeURIComponent(currentCity.lat) +
       '&longitude=' + encodeURIComponent(currentCity.lon) +
       '&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,is_day' +
+      '&hourly=temperature_2m,weather_code,is_day' +
       '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max' +
       '&timezone=auto&forecast_days=5';
 
@@ -706,10 +707,48 @@
       document.getElementById('weather-updated').textContent =
         padZero(now.getHours()) + ':' + padZero(now.getMinutes());
 
+      renderHourly(data.hourly, cur.time);
       renderForecast(data.daily);
     }, function () {
       document.getElementById('weather-updated').textContent = 'Frissítési hiba';
     });
+  }
+
+  function renderHourly(hourly, currentIsoTime) {
+    var container = document.getElementById('hourly-strip');
+    if (!container) return;
+    if (!hourly || !hourly.time || !hourly.temperature_2m || !hourly.weather_code) {
+      container.innerHTML = '';
+      return;
+    }
+
+    var startIdx = 0;
+    if (currentIsoTime) {
+      var curHourPrefix = currentIsoTime.substring(0, 13);
+      for (var i = 0; i < hourly.time.length; i++) {
+        if (hourly.time[i].substring(0, 13) > curHourPrefix) {
+          startIdx = i;
+          break;
+        }
+      }
+    }
+
+    var count = Math.min(6, hourly.time.length - startIdx);
+    var html = '';
+    for (var j = 0; j < count; j++) {
+      var idx = startIdx + j;
+      var hourStr = hourly.time[idx].substring(11, 16);
+      var isNight = hourly.is_day ? (hourly.is_day[idx] === 0) : false;
+      var info = getWeatherInfo(hourly.weather_code[idx], isNight);
+      var temp = Math.round(hourly.temperature_2m[idx]);
+
+      html += '<div class="hourly-item">' +
+        '<div class="hourly-time">' + hourStr + '</div>' +
+        '<div class="hourly-icon">' + getWeatherSvg(info.icon, 'hr' + j) + '</div>' +
+        '<div class="hourly-temp">' + temp + '°</div>' +
+      '</div>';
+    }
+    container.innerHTML = html;
   }
 
   function capitalize(str) {
